@@ -1,0 +1,55 @@
+# Security and privacy notes
+
+ClerkifyDx is a prototype for clinical-skills education and structured patient intake. It is not a medical device, has not been clinically validated, and must not be used as a substitute for professional medical care.
+
+## Authentication and authorization
+
+- Passwords are hashed with bcrypt before storage.
+- Authentication uses signed JWT bearer tokens with a seven-day expiry.
+- Public registration accepts only student, intern, patient and doctor roles. Admin accounts are bootstrapped from server environment variables.
+- Protected routes enforce role checks in backend middleware.
+- Learner sessions are loaded by both session ID and authenticated user ID.
+- Consultation routes verify the caller's role and relationship to the consultation.
+- Doctor directory entries are limited to profiles approved by an administrator.
+
+## Request and application protections
+
+- Helmet applies common HTTP security headers.
+- CORS is restricted to the configured `CORS_ORIGIN` list.
+- JSON request bodies are limited to 100 KB.
+- Authentication endpoints and AI-backed operations have rate limits.
+- Request payloads are validated with Zod schemas.
+- Database statements use parameter placeholders rather than interpolating user input into SQL.
+- Multi-step doctor review operations use a database transaction.
+
+These controls reduce common application risks but do not constitute a formal security audit.
+
+## Patient safety boundaries
+
+- The intake assistant is instructed not to diagnose or prescribe.
+- Deterministic keyword-based red-flag screening runs before the model-backed intake response.
+- Emergency guidance tells users not to wait for the chat and clarifies that the application cannot call an ambulance.
+- Structured summaries use information supplied in the intake conversation and identify unknown fields.
+- Consultation summaries are exposed to the doctor through the consultation workflow; the patient must explicitly choose to share the summary when requesting a consultation.
+- AI feedback is a learning aid, not an assessment of clinical competence.
+
+The current emergency patterns are a prototype keyword list. They can miss emergencies, produce false positives, and do not replace clinician-reviewed triage protocols. Do not rely on this prototype to make real-world clinical decisions.
+
+## Model and data handling
+
+The backend defaults to the standard `muse-spark-1.3` model ID. The code comments distinguish this from contributor-mode model IDs and advise against using contributor IDs with patient data. Review the provider's current data terms and applicable law before processing any sensitive information.
+
+The public demo must use synthetic data only. Do not enter real patient names, contact details, medical records, or other identifiable health information into a public deployment.
+
+## Environment and deployment hygiene
+
+- Keep `MODEL_API_KEY`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in server-side environment configuration.
+- Never put backend secrets in frontend `VITE_*` variables; those values are exposed to the browser.
+- Never commit `.env` files or credentials.
+- Use a unique, high-entropy JWT secret in production. The backend rejects its development fallback in production.
+- Enable `ALLOW_DEMO_SEED=true` only for an isolated demo environment with synthetic accounts. The code explicitly warns against enabling shared demo accounts where real users are present.
+- Restrict database access and rotate credentials if they are exposed.
+
+## Before any real-world pilot
+
+Obtain a security review, privacy/legal review, clinician-reviewed emergency protocols, clinically reviewed educational cases, a documented retention/deletion policy, and an appropriate consent process. Disable public demo seeding and use a controlled environment. Do not represent the application as clinically validated until that work has actually been completed.
