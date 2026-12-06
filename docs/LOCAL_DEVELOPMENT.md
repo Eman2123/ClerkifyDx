@@ -7,7 +7,7 @@ This guide covers the current TypeScript monorepo setup for ClerkifyDx.
 - Node.js 20 or a compatible current LTS release
 - npm (workspaces are defined at the repository root)
 - A PostgreSQL database; the project is configured for Neon, but a compatible PostgreSQL connection string can be used locally
-- A Meta Model API key for live model responses (optional when using mock mode)
+- An API key for an OpenAI-compatible AI model for live responses (optional when using mock mode)
 
 ## Install dependencies
 

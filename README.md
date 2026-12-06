@@ -4,7 +4,7 @@
 
 ClerkifyDx is a bilingual clinical-learning and patient-intake prototype built for the Nigerian healthcare context. It combines an AI-driven simulated patient, structured clerking feedback, visual case practice, and a safety-first patient intake workflow in English and Nigerian Pidgin.
 
-> **Project status:** Hackathon prototype for the Meta Global AI Developer Hackathon — *Build for Your World*.
+> **Project status:** Prototype built for the Nigerian healthcare context.
 >
 > **Important safety notice:** ClerkifyDx is not a medical device and has not been clinically validated. It does not diagnose, prescribe, or replace a qualified healthcare professional. Patient-facing AI output is a preliminary summary for clinician review only. Do not submit real patient information to the public demo.
 
@@ -21,7 +21,7 @@ ClerkifyDx is a bilingual clinical-learning and patient-intake prototype built f
 - [7. Main workflows](#7-main-workflows)
 - [8. Safety, privacy and access control](#8-safety-privacy-and-access-control)
 - [9. Technology stack](#9-technology-stack)
-- [10. Meta Model API integration](#10-meta-model-api-integration)
+- [10. AI model integration](#10-ai-model-integration)
 - [11. Project structure](#11-project-structure)
 - [12. Getting started](#12-getting-started)
 - [13. Environment configuration](#13-environment-configuration)
@@ -133,7 +133,7 @@ flowchart TB
 
     subgraph External["Data and AI services"]
       DB[("Neon PostgreSQL")]
-      META["Meta Model API - Muse Spark"]
+      LLM["AI model API"]
     end
 
     U --> UI
@@ -147,16 +147,16 @@ flowchart TB
     API --> CONS
     API --> VERIFY
     TRI --> SAFE
-    SIM --> META
-    TRI --> META
+    SIM --> LLM
+    TRI --> LLM
     SAFE -->|Emergency guidance / stop AI path| TRI
     SIM --> DB
     TRI --> DB
     AUTH --> DB
     CONS --> DB
     VERIFY --> DB
-    SIM --> META
-    TRI --> META
+    SIM --> LLM
+    TRI --> LLM
 ```
 
 ### 5.2 Layered system view
@@ -166,7 +166,7 @@ flowchart TB
 | Presentation | User interaction and role-specific screens | React, Vite |
 | Application | Request handling, authentication, workflows, validation | Express, TypeScript, Zod |
 | Safety | Deterministic screening of configured red flags | `safety.ts` |
-| AI integration | Simulated patient, feedback, visual critique, intake conversation | `llm.ts`, Meta Model API |
+| AI integration | Simulated patient, feedback, visual critique, intake conversation | `llm.ts`, AI model API |
 | Data | Persistent users, cases, sessions, records, and consultation data | Neon PostgreSQL |
 
 ### 5.3 Request lifecycle
@@ -189,7 +189,7 @@ flowchart TD
     FN["Serverless Express API: /api/*"]
     ENV["Vercel environment variables"]
     PG[("Neon PostgreSQL")]
-    MODEL["Meta Model API"]
+    MODEL["AI model API"]
 
     DEV --> V --> BUILD
     BUILD --> STATIC
@@ -260,7 +260,7 @@ flowchart TD
     B --> C["Select department, difficulty and case"]
     C --> D["Start simulation session"]
     D --> E["Ask the simulated patient a question"]
-    E --> F["Muse Spark responds in patient role"]
+    E --> F["AI responds in patient role"]
     F --> G{"Ready to submit?"}
     G -->|No| E
     G -->|Yes| H["Submit clerking session"]
@@ -281,7 +281,7 @@ flowchart TD
     D --> E{"Configured red flag detected?"}
     E -->|Yes| F["Return emergency guidance"]
     F --> G["Do not continue as routine online consultation"]
-    E -->|No| H["Send intake context to Muse Spark"]
+    E -->|No| H["Send intake context to the AI model"]
     H --> I["Ask one focused follow-up question"]
     I --> J{"Enough information collected?"}
     J -->|No| C
@@ -376,7 +376,7 @@ The public deployment is a demonstration environment. Do not enter real patient 
 | Language | TypeScript | Typed application code |
 | Backend | Node.js + Express | HTTP API and application workflows |
 | Database | Neon PostgreSQL | Persistent application data |
-| AI model | Meta Muse Spark via Meta Model API | Patient simulation, feedback, visual critique, and guided intake |
+| AI model | Any OpenAI-compatible chat model (configurable) | Patient simulation, feedback, visual critique, and guided intake |
 | AI client | OpenAI-compatible Chat Completions API | Shared model integration |
 | Authentication | JWT | Authenticated sessions |
 | Password security | bcrypt | Password hashing |
@@ -385,22 +385,24 @@ The public deployment is a demonstration environment. Do not enter real patient 
 | Deployment | Vercel | Static frontend and serverless API |
 | Build | esbuild | API bundling for Vercel |
 
-## 10. Meta Model API integration
+## 10. AI model integration
 
-ClerkifyDx uses the Meta Model API through a shared backend client in `backend/src/llm.ts`. The configured model is `muse-spark-1.3`, accessed through the OpenAI-compatible Chat Completions endpoint:
-
-`https://api.meta.ai/v1/chat/completions`
+ClerkifyDx talks to an AI model through a shared backend client in `backend/src/llm.ts`. It uses the OpenAI-compatible Chat Completions format, so the provider, endpoint and model are chosen entirely by environment variables (`MODEL_API_BASE_URL`, `MODEL_NAME`, `MODEL_API_KEY`).
 
 | Application capability | Backend module | Model responsibility |
 |---|---|---|
 | Simulated patient | `backend/src/simulation.ts` | Role-play a patient using a hidden case script and reveal history in response to questions. |
-| Clerking feedback | Simulation workflow | Return structured JSON feedback on strengths, omissions, missed red flags, and reasoning. |
+| Clerking feedback | Simulation workflow | Return structured JSON feedback on strengths, omissions, missed red flags, reasoning and the choice of investigations ordered. |
 | Visual case feedback | `backend/src/visual.ts` | Analyze a submitted case image and critique the learner's interpretation against reference findings. |
-| Patient intake | `backend/src/triage.ts` | Continue a one-question-at-a-time intake conversation in English or Nigerian Pidgin and help prepare a structured record. |
+| Patient intake | `backend/src/triage.ts` | Collect symptoms one question at a time in English or Nigerian Pidgin and prepare a structured record for a doctor. The AI never diagnoses or gives advice; a server-side guard replaces any reply that drifts into either. |
 
-The model configuration uses the Standard-mode model ID, `muse-spark-1.3`, rather than the `-contributor` variant. The model API key is held by the backend and must never be exposed in frontend code or committed to the repository.
+Choose a provider and mode that does not train on prompts, because patient information may pass through the model. The API key is held by the backend and must never be exposed in frontend code or committed to the repository.
 
-When `MODEL_API_KEY` is absent, or `MOCK_LLM=true`, the backend can use mock responses so that the application interface and basic workflows can be explored without live model calls.
+When `MODEL_API_KEY` is absent, or `MOCK_LLM=true`, the backend uses mock responses so the interface and basic workflows can be explored without live model calls.
+
+### 10.1 Simulated investigations (students)
+
+While clerking, students can request blood pressure, full blood count, blood glucose, urinalysis, malaria parasite test and lipid profile. Results are fixed, case-consistent teaching values defined in `backend/src/labs.ts` (not AI-generated, not real patient data). Requested tests are added to the transcript so the clerking feedback can comment on test selection.
 
 ## 11. Project structure
 
@@ -414,7 +416,7 @@ ClerkifyDx/
 │   ├── assets/
 │   │   └── cases/               # Visual case assets and instructions
 │   ├── src/
-│   │   ├── llm.ts               # Shared Meta Model API client
+│   │   ├── llm.ts               # Shared AI model client
 │   │   ├── safety.ts            # Deterministic red-flag screening
 │   │   ├── simulation.ts        # Simulated patient and clerking workflow
 │   │   ├── triage.ts            # Patient intake workflow
@@ -437,7 +439,7 @@ Some generated or deployment-specific files may be present in addition to this o
 - Node.js 22 or later
 - npm
 - A Neon PostgreSQL database
-- A Meta Model API key for live AI responses
+- An API key for an OpenAI-compatible AI model (for live AI responses)
 
 ### 12.2 Clone the repository
 
@@ -455,7 +457,7 @@ Copy the example environment file:
 cp backend/.env.example backend/.env
 ```
 
-Add your database connection string, a long random JWT secret, and your Meta Model API key. See [Environment configuration](#13-environment-configuration).
+Add your database connection string, a long random JWT secret, and your AI model API key. See [Environment configuration](#13-environment-configuration).
 
 ### 12.4 Seed local demo accounts
 
@@ -492,9 +494,9 @@ The Vite frontend is expected at:
 | Variable | Default | Required / purpose |
 |---|---|---|
 | `DATABASE_URL` | None | Required. Neon PostgreSQL connection string; use the SSL-enabled connection string. |
-| `MODEL_API_KEY` | None | Meta Model API key. Without it, the application can run in mock mode. |
-| `MODEL_API_BASE_URL` | `https://api.meta.ai/v1` | Base URL for the Meta Model API. |
-| `MODEL_NAME` | `muse-spark-1.3` | Model identifier. |
+| `MODEL_API_KEY` | None | AI model API key. Without it, the application can run in mock mode. |
+| `MODEL_API_BASE_URL` | Provider default (see `config.ts`) | Base URL of an OpenAI-compatible chat API. |
+| `MODEL_NAME` | Provider default (see `config.ts`) | Model identifier. |
 | `MODEL_REASONING_EFFORT` | Unset | Optional model reasoning configuration. |
 | `JWT_SECRET` | Development placeholder | Set a long, random secret for deployment. |
 | `ADMIN_EMAIL` | Unset | Optional initial administrator email. |
@@ -544,6 +546,8 @@ All endpoints are served under the `/api` prefix.
 | POST | `/api/simulation/:id/submit` | Submit a session and request structured feedback. |
 | GET | `/api/simulation/:id` | Resume or review a previous case. |
 | POST | `/api/simulation/:id/image-read` | Submit an interpretation for visual-case feedback. |
+| GET | `/api/simulation/tests` | List the simulated investigations a student can request. |
+| POST | `/api/simulation/:id/test` | Request a simulated test result (`bp`, `fbc`, `glucose`, `urinalysis`, `malaria`, `lipid`) for the case. |
 
 ### 15.3 Patient intake and records
 
@@ -576,7 +580,7 @@ The live-demo architecture is designed to run from one Vercel project:
 - React frontend is built and served as static assets.
 - Express API is bundled into a serverless function and exposed under `/api/*`.
 - Neon PostgreSQL stores application data.
-- The backend calls the Meta Model API when live model configuration is available.
+- The backend calls the configured AI model API when live model configuration is available.
 
 ### 16.1 Create a Neon database
 
@@ -585,9 +589,9 @@ The live-demo architecture is designed to run from one Vercel project:
 3. Ensure the connection string includes SSL configuration, for example `?sslmode=require`.
 4. Store it as `DATABASE_URL` in Vercel.
 
-### 16.2 Configure the Meta Model API
+### 16.2 Configure the AI model API
 
-1. Create a Model API key through [Meta AI Developer](https://dev.meta.ai).
+1. Create an API key with your chosen OpenAI-compatible provider.
 2. Add the key to Vercel as `MODEL_API_KEY`.
 3. Keep the key server-side. Do not add it to a `VITE_*` variable or frontend source.
 
@@ -601,7 +605,7 @@ The live-demo architecture is designed to run from one Vercel project:
 | Variable | Deployment value |
 |---|---|
 | `DATABASE_URL` | Neon pooled connection string |
-| `MODEL_API_KEY` | Meta Model API key |
+| `MODEL_API_KEY` | AI model API key |
 | `JWT_SECRET` | Long, random secret |
 | `ALLOW_DEMO_SEED` | `true` only when enabling shared public demo accounts |
 
@@ -646,7 +650,7 @@ Potential next steps include:
 - Appointment scheduling and reminders.
 - Clinically reviewed case library and triage protocols.
 - Expanded visual case collection with properly licensed assets.
-- Voice-based intake using Muse Voice Transcribe.
+- Voice-based intake.
 - Referral workflows that help patients find appropriate hospitals.
 - Native-speaker evaluation and improvement of Nigerian Pidgin interactions.
 - Formal database migrations and stronger production data-governance controls.

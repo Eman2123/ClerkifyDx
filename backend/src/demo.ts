@@ -2,7 +2,7 @@ import { queryOne } from "./db.js";
 import { register } from "./auth.js";
 import { profiles } from "./professional.js";
 
-/** Demo accounts for local testing and the hackathon demo only. */
+/** Demo accounts for local testing and public demos only. */
 export const DEMO_PASSWORD = "Demo12345";
 export const demoAccounts = [
   { email: "student@clerkifydx.demo", name: "Demo Student", role: "student" as const },
@@ -18,7 +18,7 @@ export async function seedDemo(log: (m: string) => void = () => {}): Promise<voi
   }
   const doc = await queryOne<{ id: string }>("SELECT id FROM users WHERE email = $1", ["doctor@clerkifydx.demo"]);
   if (doc && !(await profiles.get(doc.id))) {
-    await profiles.upsert(doc.id, "MDCN-DEMO-0001", "Paediatrics", "Demo doctor for the hackathon walkthrough. Not a real clinician.");
+    await profiles.upsert(doc.id, "MDCN-DEMO-0001", "Paediatrics", "Demo doctor for the walkthrough. Not a real clinician.");
     await profiles.review(doc.id, true);
     log("demo doctor marked verified");
   }

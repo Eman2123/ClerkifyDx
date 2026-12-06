@@ -37,7 +37,9 @@ The current emergency patterns are a prototype keyword list. They can miss emerg
 
 ## Model and data handling
 
-The backend defaults to the standard `muse-spark-1.3` model ID. The code comments distinguish this from contributor-mode model IDs and advise against using contributor IDs with patient data. Review the provider's current data terms and applicable law before processing any sensitive information.
+The AI provider, endpoint and model are set through environment variables. Choose a mode that does not train on prompts, and review the provider's current data terms and applicable law before processing any sensitive information.
+
+The patient intake assistant is restricted to collecting information. Its prompt forbids diagnosis and advice, and a server-side check replaces any reply that contains diagnosis, treatment or reassurance wording with a plain intake question. This check is keyword-based and is not a substitute for clinical review.
 
 The public demo must use synthetic data only. Do not enter real patient names, contact details, medical records, or other identifiable health information into a public deployment.
 

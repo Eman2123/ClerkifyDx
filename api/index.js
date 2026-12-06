@@ -42815,7 +42815,7 @@ var config = {
   // Neon (Postgres) connection string, e.g. postgresql://user:pass@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require
   databaseUrl: process.env.DATABASE_URL ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "dev-only-secret-change-me",
-  // Public hackathon demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
+  // Public demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
   demoSeed: process.env.ALLOW_DEMO_SEED === "true",
   adminEmail: (process.env.ADMIN_EMAIL ?? "").toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD ?? "",
@@ -45627,7 +45627,7 @@ async function seedDemo(log = () => {
   }
   const doc = await queryOne("SELECT id FROM users WHERE email = $1", ["doctor@clerkifydx.demo"]);
   if (doc && !await profiles.get(doc.id)) {
-    await profiles.upsert(doc.id, "MDCN-DEMO-0001", "Paediatrics", "Demo doctor for the hackathon walkthrough. Not a real clinician.");
+    await profiles.upsert(doc.id, "MDCN-DEMO-0001", "Paediatrics", "Demo doctor for the walkthrough. Not a real clinician.");
     await profiles.review(doc.id, true);
     log("demo doctor marked verified");
   }
@@ -45641,6 +45641,8 @@ app.use((0, import_cors.default)({ origin: config.corsOrigins }));
 app.use(import_express.default.json({ limit: "100kb" }));
 app.use("/api/auth", rate_limit_default({ windowMs: 15 * 6e4, limit: 30, standardHeaders: true, legacyHeaders: false }));
 var aiLimit = rate_limit_default({ windowMs: 6e4, limit: 30, standardHeaders: true, legacyHeaders: false });
+var triageStartLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 20, standardHeaders: true, legacyHeaders: false });
+var MAX_INTAKE_TURNS = 40;
 var ah = (fn) => (req, res, next) => fn(req, res).catch(next);
 var lang = external_exports.enum(["en", "pcm"]).default("en");
 var publicCase = (c) => ({
@@ -45787,7 +45789,7 @@ app.get("/api/simulation/:id", learner, ah(async (req, res) => {
     reveal: s.submitted ? { diagnosis: c.diagnosis, differentials: c.differentials, learningPoints: c.learningPoints } : null
   });
 }));
-app.post("/api/triage/start", optionalAuth, ah(async (req, res) => {
+app.post("/api/triage/start", optionalAuth, triageStartLimit, ah(async (req, res) => {
   const { language, consent } = external_exports.object({ language: lang, consent: external_exports.boolean() }).parse(req.body);
   if (!consent) return res.status(400).json({ error: "Consent is required to continue." });
   const s = await triages.create(req.user?.id ?? null, language);
@@ -45798,6 +45800,8 @@ app.post("/api/triage/:id/message", optionalAuth, aiLimit, ah(async (req, res) =
   const { message } = external_exports.object({ message: external_exports.string().min(1).max(1e3) }).parse(req.body);
   const session = await triages.get(req.params.id, req.user?.id ?? null);
   if (!session) return res.status(404).json({ error: "Session not found" });
+  if (session.messages.filter((m) => m.role === "user").length >= MAX_INTAKE_TURNS)
+    return res.status(429).json({ error: "This intake is long enough. Please press Finish and summarise so a doctor can review it." });
   if (detectEmergency(message)) {
     session.emergency = true;
     session.messages.push({ role: "user", content: message });

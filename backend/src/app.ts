@@ -25,6 +25,9 @@ app.use(express.json({ limit: "100kb" }));
 // Brute-force protection on auth, and a cap on LLM-backed endpoints (cost control).
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 const aiLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+// Anonymous intake start creates a database row, so cap it per IP.
+const triageStartLimit = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: true, legacyHeaders: false });
+const MAX_INTAKE_TURNS = 40;
 
 // Express 4 does not catch rejected promises; forward them to the error handler.
 const ah =
@@ -206,7 +209,7 @@ app.get("/api/simulation/:id", learner, ah(async (req, res) => {
 
 // ---------- Patient triage ----------
 // Anonymous use is allowed on purpose: emergency guidance must never be blocked by registration.
-app.post("/api/triage/start", optionalAuth, ah(async (req, res) => {
+app.post("/api/triage/start", optionalAuth, triageStartLimit, ah(async (req, res) => {
   const { language, consent } = z.object({ language: lang, consent: z.boolean() }).parse(req.body);
   if (!consent) return res.status(400).json({ error: "Consent is required to continue." });
   const s = await triages.create(req.user?.id ?? null, language);
@@ -218,6 +221,8 @@ app.post("/api/triage/:id/message", optionalAuth, aiLimit, ah(async (req, res) =
   const { message } = z.object({ message: z.string().min(1).max(1000) }).parse(req.body);
   const session = await triages.get(req.params.id, req.user?.id ?? null);
   if (!session) return res.status(404).json({ error: "Session not found" });
+  if (session.messages.filter((m) => m.role === "user").length >= MAX_INTAKE_TURNS)
+    return res.status(429).json({ error: "This intake is long enough. Please press Finish and summarise so a doctor can review it." });
 
   // Deterministic safety check runs first and never depends on the LLM.
   if (detectEmergency(message)) {

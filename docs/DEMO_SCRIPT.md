@@ -3,7 +3,7 @@
 Record at 1080p. Use the live demo link, logged in with the "Try demo" buttons. Keep the browser zoom at about 110%. Fill the [brackets] with your own story: speak from real experience, do not read this word for word.
 
 **0:00 - 0:25 | Hook and problem (face or voice-over on the landing page)**
-"I'm [name], a medical student in [city]. On the wards, I learned history-taking by practising on real patients, with very little feedback. And I watched patients arrive with no structured history, sometimes with an emergency sitting in the same queue as everyone else. [One real moment from your experience, 1-2 sentences.] ClerkifyDx is my attempt to fix both sides, built on Meta's Muse Spark."
+"I'm [name], a medical student in [city]. On the wards, I learned history-taking by practising on real patients, with very little feedback. And I watched patients arrive with no structured history, sometimes with an emergency sitting in the same queue as everyone else. [One real moment from your experience, 1-2 sentences.] ClerkifyDx is my attempt to fix both sides."
 
 **0:25 - 1:15 | Student simulation (log in: Try as student)**
 - Pick a case, e.g. "Child with fever". Say: "The AI patient stays in character and only gives history when I ask."
@@ -12,8 +12,8 @@ Record at 1080p. Use the live demo link, logged in with the "Try demo" buttons. 
 - "Everything is stored in my learning history, so I can see which questions I keep forgetting."
 
 **1:15 - 1:40 | Visual case (only if you added the images)**
-- Open the chest X-ray case. Type your reading. Show Muse Spark's vision feedback.
-- "Muse Spark looks at the actual image and critiques my reading against hidden reference findings."
+- Open the chest X-ray case. Type your reading. Show the AI's vision feedback.
+- "The AI looks at the actual image and critiques my reading against hidden reference findings."
 - If the images are not added, skip this block and use the time for the intake section.
 
 **1:40 - 2:20 | Patient intake and red-flag safety (log out, Patient intake without account)**

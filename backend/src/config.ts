@@ -6,7 +6,7 @@ export const config = {
   // Neon (Postgres) connection string, e.g. postgresql://user:pass@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require
   databaseUrl: process.env.DATABASE_URL ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "dev-only-secret-change-me",
-  // Public hackathon demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
+  // Public demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
   demoSeed: process.env.ALLOW_DEMO_SEED === "true",
   adminEmail: (process.env.ADMIN_EMAIL ?? "").toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD ?? "",

@@ -24,6 +24,8 @@ These routes require the `student` or `intern` role.
 | GET | `/simulation/:id` | Retrieve an owned session, transcript and any submitted result |
 | POST | `/simulation/:id/message` | Send a learner message (1–500 characters) |
 | POST | `/simulation/:id/image-read` | Submit an image interpretation (3–1,500 characters) |
+| GET | `/simulation/tests` | List requestable simulated investigations |
+| POST | `/simulation/:id/test` | Request a simulated result for the case: `bp`, `fbc`, `glucose`, `urinalysis`, `malaria` or `lipid`. Deterministic teaching data, no AI call |
 | POST | `/simulation/:id/submit` | Submit a history summary, diagnosis, differentials and optional reasoning |
 | GET | `/me/learning` | Retrieve learning history and recurring omissions |
 

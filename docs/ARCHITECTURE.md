@@ -10,7 +10,7 @@ ClerkifyDx is a TypeScript monorepo with two npm workspaces: `frontend` and `bac
 | API | Express 4, TypeScript | Authentication, validation, learning, intake and consultation workflows |
 | Validation | Zod | Runtime validation of request payloads |
 | Persistence | PostgreSQL via `pg` | Users, learning sessions, intake sessions, doctor profiles, consultations and messages |
-| AI integration | Meta Model API | Simulated patient, clerking feedback, patient intake, structured summaries and image interpretation |
+| AI integration | OpenAI-compatible AI model API | Simulated patient, clerking feedback, patient intake, structured summaries and image interpretation |
 | Authentication | bcryptjs and jsonwebtoken | Password hashing and bearer-token sessions |
 | Motion | GSAP | Interface transitions and motion effects |
 

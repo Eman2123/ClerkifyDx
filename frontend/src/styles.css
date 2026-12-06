@@ -422,3 +422,6 @@ button.pill,.pill{border-radius:999px}
 .lab-card td{padding:6px;border-bottom:1px solid var(--line)}
 .lab-card tr.flag-high td:nth-child(2),.lab-card tr.flag-abnormal td:nth-child(2){color:var(--danger)}
 .lab-card tr.flag-low td:nth-child(2){color:var(--info)}
+
+/* Phones: a 3-row sticky header would cover a quarter of the screen, so let it scroll away. */
+@media(max-width:700px){.header{position:static;margin-top:10px}.pt-side,.clerk,.record{position:static}}
