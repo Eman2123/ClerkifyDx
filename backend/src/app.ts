@@ -1,3 +1,4 @@
+import { TESTS, LAB_DISCLAIMER, getTestResult, isTestId, summarise } from "./labs.js";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -43,7 +44,7 @@ const publicCase = (c: (typeof cases)[number]) => ({
 const caseTitle = (id: string) => cases.find((c) => c.id === id);
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, model: config.ai.model, mockLlm: config.ai.mock, demo: config.demoSeed });
+  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed });
 });
 
 // ---------- Auth ----------
@@ -118,6 +119,26 @@ app.post("/api/simulation/:id/message", learner, aiLimit, ah(async (req, res) =>
   session.transcript.push({ role: "learner", content: message }, { role: "patient", content: reply });
   await sims.saveTranscript(session);
   res.json({ reply });
+}));
+
+// Simulated investigations. Deterministic teaching data (see labs.ts), so no AI call and no rate-limit cost.
+app.get("/api/simulation/tests", learner, (_req, res) => {
+  res.json({ tests: TESTS, disclaimer: LAB_DISCLAIMER });
+});
+
+app.post("/api/simulation/:id/test", learner, ah(async (req, res) => {
+  const { test } = z.object({ test: z.string() }).parse(req.body);
+  if (!isTestId(test)) return res.status(400).json({ error: "Unknown test" });
+  const session = await sims.get(req.params.id, req.user!.id);
+  if (!session) return res.status(404).json({ error: "Session not found" });
+  if (session.submitted) return res.status(409).json({ error: "This case was already submitted" });
+  const result = getTestResult(session.caseId, test);
+  const already = session.transcript.some((m) => m.role === "learner" && m.content.startsWith(`[Test requested] ${result.label}:`));
+  if (!already) {
+    session.transcript.push({ role: "learner", content: `[Test requested] ${summarise(result)}` });
+    await sims.saveTranscript(session);
+  }
+  res.json({ result, disclaimer: LAB_DISCLAIMER });
 }));
 
 app.post("/api/simulation/:id/submit", learner, aiLimit, ah(async (req, res) => {

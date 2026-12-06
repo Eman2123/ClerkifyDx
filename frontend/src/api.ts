@@ -41,6 +41,10 @@ export interface PatientRecord {
   clinicianNote: string;
 }
 
+export type TestId = "bp" | "fbc" | "glucose" | "urinalysis" | "malaria" | "lipid";
+export interface LabParameter { name: string; value: string; unit?: string; reference?: string; flag: "normal" | "high" | "low" | "abnormal" }
+export interface LabResult { test: TestId; label: string; parameters: LabParameter[]; note?: string }
+
 export type Role = "student" | "intern" | "patient" | "doctor" | "admin";
 export interface User {
   id: string;
@@ -132,12 +136,14 @@ export const api = {
   learning: () => request<LearningHistory>("/me/learning"),
   records: () =>
     request<{ records: { id: string; createdAt: number; emergency: boolean; record: PatientRecord | null }[] }>("/me/records"),
-  health: () => request<{ ok: boolean; model: string; mockLlm: boolean; demo?: boolean }>("/health"),
+  health: () => request<{ ok: boolean; mockLlm: boolean; demo?: boolean }>("/health"),
   readImage: (id: string, interpretation: string) =>
     post<{ reading: ImageReading; disclaimer: string }>(`/simulation/${id}/image-read`, { interpretation }),
   cases: () => request<{ departments: string[]; cases: CaseSummary[] }>("/cases"),
   startSim: (caseId: string, language: Language) =>
     post<{ sessionId: string; case: CaseSummary; notice: string }>("/simulation/start", { caseId, language }),
+  labTests: () => request<{ tests: { id: TestId; label: string }[]; disclaimer: string }>("/simulation/tests"),
+  requestTest: (id: string, test: TestId) => post<{ result: LabResult; disclaimer: string }>(`/simulation/${id}/test`, { test }),
   simMessage: (id: string, message: string) => post<{ reply: string }>(`/simulation/${id}/message`, { message }),
   simSubmit: (
     id: string,

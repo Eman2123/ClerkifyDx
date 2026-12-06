@@ -9,8 +9,7 @@ interface CompletionOptions {
 }
 
 /**
- * Calls Meta Muse Spark through the Meta Model API (OpenAI-compatible Chat Completions).
- * Docs: https://dev.meta.ai/docs/protocols/chat-completions
+ * Calls the configured AI model through an OpenAI-compatible Chat Completions endpoint (see config.ts).
  */
 export async function chat(messages: ChatMessage[], opts: CompletionOptions = {}): Promise<string> {
   if (config.ai.mock) return mockReply(messages, opts);
@@ -18,8 +17,7 @@ export async function chat(messages: ChatMessage[], opts: CompletionOptions = {}
 }
 
 /**
- * Image understanding with Muse Spark (multimodal input). The image is sent as a base64 data URL.
- * Docs: https://dev.meta.ai/docs/image-understanding
+ * Image understanding (multimodal input). The image is sent as a base64 data URL.
  */
 export async function chatVision(system: string, text: string, imageDataUrl: string, opts: CompletionOptions = {}): Promise<string> {
   if (config.ai.mock) return mockReply([{ role: "system", content: system }], opts);
@@ -44,10 +42,10 @@ async function complete(messages: unknown[], opts: CompletionOptions): Promise<s
   if (first.text) return first.text;
   // Reasoning models can spend the whole token budget thinking and return empty content.
   // Retry once with a bigger budget and minimal reasoning.
-  console.error("Meta Model API empty response, retrying:", first.debug);
+  console.error("AI service empty response, retrying:", first.debug);
   const second = await attempt(messages, opts, Math.max(maxTokens * 4, 3000), "minimal");
   if (second.text) return second.text;
-  throw new Error(`Meta Model API returned an empty response (${second.debug})`);
+  throw new Error(`AI service returned an empty response (${second.debug})`);
 }
 
 async function attempt(messages: unknown[], opts: CompletionOptions, maxTokens: number, effort: string): Promise<{ text: string; debug: string }> {
@@ -63,14 +61,14 @@ async function attempt(messages: unknown[], opts: CompletionOptions, maxTokens: 
   let res = await post(opts.json ? { ...body, response_format: { type: "json_object" } } : body);
   if (res.status === 400) {
     const errBody = await res.clone().text().catch(() => "");
-    console.error("Meta Model API 400, retrying without optional params:", errBody.slice(0, 300));
+    console.error("AI service 400, retrying without optional params:", errBody.slice(0, 300));
     const { response_format: _rf, reasoning_effort: _re, ...plain } = { ...body, response_format: undefined } as Record<string, unknown>;
     res = await post(plain);
   }
 
   if (!res.ok) {
     const errBody = await res.text().catch(() => "");
-    throw new Error(`Meta Model API error ${res.status}: ${errBody.slice(0, 300)}`);
+    throw new Error(`AI service error ${res.status}: ${errBody.slice(0, 300)}`);
   }
   const data = (await res.json()) as {
     choices?: { finish_reason?: string; message?: { content?: string | { type?: string; text?: string }[] | null } }[];
@@ -129,5 +127,5 @@ function mockReply(messages: ChatMessage[], opts: CompletionOptions): string {
     }
     return JSON.stringify({ summary: "[MOCK] summary", reply: "[MOCK] Please configure MODEL_API_KEY." });
   }
-  return "[MOCK] Meta Model API is not configured. Set MODEL_API_KEY in backend/.env to enable live AI responses.";
+  return "[MOCK] The AI service is not configured. Set MODEL_API_KEY in backend/.env to enable live AI responses.";
 }

@@ -14547,8 +14547,8 @@ var require_object_inspect = __commonJS({
     var hasShammedSymbols = typeof Symbol === "function" && typeof Symbol.iterator === "object";
     var toStringTag = typeof Symbol === "function" && Symbol.toStringTag && (typeof Symbol.toStringTag === hasShammedSymbols ? "object" : "symbol") ? Symbol.toStringTag : null;
     var isEnumerable = Object.prototype.propertyIsEnumerable;
-    var gPO = (typeof Reflect === "function" ? Reflect.getPrototypeOf : Object.getPrototypeOf) || ([].__proto__ === Array.prototype ? function(O) {
-      return O.__proto__;
+    var gPO = (typeof Reflect === "function" ? Reflect.getPrototypeOf : Object.getPrototypeOf) || ([].__proto__ === Array.prototype ? function(O2) {
+      return O2.__proto__;
     } : null);
     function addNumericSeparator(num, str) {
       if (num === Infinity || num === -Infinity || num !== num || num && num > -1e3 && num < 1e3 || $test.call(/e/, str)) {
@@ -15575,15 +15575,15 @@ var require_get_proto = __commonJS({
     var reflectGetProto = require_Reflect_getPrototypeOf();
     var originalGetProto = require_Object_getPrototypeOf();
     var getDunderProto = require_get();
-    module2.exports = reflectGetProto ? function getProto(O) {
-      return reflectGetProto(O);
-    } : originalGetProto ? function getProto(O) {
-      if (!O || typeof O !== "object" && typeof O !== "function") {
+    module2.exports = reflectGetProto ? function getProto(O2) {
+      return reflectGetProto(O2);
+    } : originalGetProto ? function getProto(O2) {
+      if (!O2 || typeof O2 !== "object" && typeof O2 !== "function") {
         throw new TypeError("getProto: not an object");
       }
-      return originalGetProto(O);
-    } : getDunderProto ? function getProto(O) {
-      return getDunderProto(O);
+      return originalGetProto(O2);
+    } : getDunderProto ? function getProto(O2) {
+      return getDunderProto(O2);
     } : null;
   }
 });
@@ -20987,13 +20987,13 @@ var require_send = __commonJS({
         if (self._extensions.length <= i) {
           return err ? self.onStatError(err) : self.error(404);
         }
-        var p = path2 + "." + self._extensions[i++];
-        debug('stat "%s"', p);
-        fs.stat(p, function(err2, stat) {
+        var p2 = path2 + "." + self._extensions[i++];
+        debug('stat "%s"', p2);
+        fs.stat(p2, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
-          self.emit("file", p, stat);
-          self.send(p, stat);
+          self.emit("file", p2, stat);
+          self.send(p2, stat);
         });
       }
     };
@@ -21005,13 +21005,13 @@ var require_send = __commonJS({
           if (err) return self.onStatError(err);
           return self.error(404);
         }
-        var p = join(path2, self._index[i]);
-        debug('stat "%s"', p);
-        fs.stat(p, function(err2, stat) {
+        var p2 = join(path2, self._index[i]);
+        debug('stat "%s"', p2);
+        fs.stat(p2, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
-          self.emit("file", p, stat);
-          self.send(p, stat);
+          self.emit("file", p2, stat);
+          self.send(p2, stat);
         });
       }
       next();
@@ -22458,9 +22458,9 @@ var require_charset = __commonJS({
       if (match[2]) {
         var params = match[2].split(";");
         for (var j = 0; j < params.length; j++) {
-          var p = params[j].trim().split("=");
-          if (p[0] === "q") {
-            q = parseFloat(p[1]);
+          var p2 = params[j].trim().split("=");
+          if (p2[0] === "q") {
+            q = parseFloat(p2[1]);
             break;
           }
         }
@@ -22556,9 +22556,9 @@ var require_encoding = __commonJS({
       if (match[2]) {
         var params = match[2].split(";");
         for (var j = 0; j < params.length; j++) {
-          var p = params[j].trim().split("=");
-          if (p[0] === "q") {
-            q = parseFloat(p[1]);
+          var p2 = params[j].trim().split("=");
+          if (p2[0] === "q") {
+            q = parseFloat(p2[1]);
             break;
           }
         }
@@ -22646,8 +22646,8 @@ var require_language = __commonJS({
       if (match[3]) {
         var params = match[3].split(";");
         for (var j = 0; j < params.length; j++) {
-          var p = params[j].split("=");
-          if (p[0] === "q") q = parseFloat(p[1]);
+          var p2 = params[j].split("=");
+          if (p2[0] === "q") q = parseFloat(p2[1]);
         }
       }
       return {
@@ -22669,14 +22669,14 @@ var require_language = __commonJS({
       return priority;
     }
     function specify(language, spec, index) {
-      var p = parseLanguage(language);
-      if (!p) return null;
+      var p2 = parseLanguage(language);
+      if (!p2) return null;
       var s = 0;
-      if (spec.full.toLowerCase() === p.full.toLowerCase()) {
+      if (spec.full.toLowerCase() === p2.full.toLowerCase()) {
         s |= 4;
-      } else if (spec.prefix.toLowerCase() === p.full.toLowerCase()) {
+      } else if (spec.prefix.toLowerCase() === p2.full.toLowerCase()) {
         s |= 2;
-      } else if (spec.full.toLowerCase() === p.prefix.toLowerCase()) {
+      } else if (spec.full.toLowerCase() === p2.prefix.toLowerCase()) {
         s |= 1;
       } else if (spec.full !== "*") {
         return null;
@@ -22770,17 +22770,17 @@ var require_mediaType = __commonJS({
       return priority;
     }
     function specify(type, spec, index) {
-      var p = parseMediaType(type);
+      var p2 = parseMediaType(type);
       var s = 0;
-      if (!p) {
+      if (!p2) {
         return null;
       }
-      if (spec.type.toLowerCase() == p.type.toLowerCase()) {
+      if (spec.type.toLowerCase() == p2.type.toLowerCase()) {
         s |= 4;
       } else if (spec.type != "*") {
         return null;
       }
-      if (spec.subtype.toLowerCase() == p.subtype.toLowerCase()) {
+      if (spec.subtype.toLowerCase() == p2.subtype.toLowerCase()) {
         s |= 2;
       } else if (spec.subtype != "*") {
         return null;
@@ -22788,7 +22788,7 @@ var require_mediaType = __commonJS({
       var keys = Object.keys(spec.params);
       if (keys.length > 0) {
         if (keys.every(function(k) {
-          return spec.params[k] == "*" || (spec.params[k] || "").toLowerCase() == (p.params[k] || "").toLowerCase();
+          return spec.params[k] == "*" || (spec.params[k] || "").toLowerCase() == (p2.params[k] || "").toLowerCase();
         })) {
           s |= 1;
         } else {
@@ -28088,56 +28088,56 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p2 = arrayParser.create(value, function(entry) {
         if (entry !== null) {
           entry = parsePoint(entry);
         }
         return entry;
       });
-      return p.parse();
+      return p2.parse();
     };
     var parseFloatArray = function(value) {
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p2 = arrayParser.create(value, function(entry) {
         if (entry !== null) {
           entry = parseFloat(entry);
         }
         return entry;
       });
-      return p.parse();
+      return p2.parse();
     };
     var parseStringArray = function(value) {
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value);
-      return p.parse();
+      var p2 = arrayParser.create(value);
+      return p2.parse();
     };
     var parseDateArray = function(value) {
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p2 = arrayParser.create(value, function(entry) {
         if (entry !== null) {
           entry = parseDate(entry);
         }
         return entry;
       });
-      return p.parse();
+      return p2.parse();
     };
     var parseIntervalArray = function(value) {
       if (!value) {
         return null;
       }
-      var p = arrayParser.create(value, function(entry) {
+      var p2 = arrayParser.create(value, function(entry) {
         if (entry !== null) {
           entry = parseInterval(entry);
         }
         return entry;
       });
-      return p.parse();
+      return p2.parse();
     };
     var parseByteAArray = function(value) {
       if (!value) {
@@ -35157,27 +35157,27 @@ var require_range2 = __commonJS({
       return comp;
     };
     var isX = (id) => !id || id.toLowerCase() === "x" || id === "*";
-    var invalidXRangeOrder = (M, m, p) => isX(M) && !isX(m) || isX(m) && p && !isX(p);
+    var invalidXRangeOrder = (M, m, p2) => isX(M) && !isX(m) || isX(m) && p2 && !isX(p2);
     var replaceTildes = (comp, options) => {
       return comp.trim().split(/\s+/).map((c) => replaceTilde(c, options)).join(" ");
     };
     var replaceTilde = (comp, options) => {
       const r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
       const z = options.includePrerelease ? "-0" : "";
-      return comp.replace(r, (_, M, m, p, pr) => {
-        debug("tilde", comp, _, M, m, p, pr);
+      return comp.replace(r, (_, M, m, p2, pr) => {
+        debug("tilde", comp, _, M, m, p2, pr);
         let ret;
         if (isX(M)) {
           ret = "";
         } else if (isX(m)) {
           ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`;
-        } else if (isX(p)) {
+        } else if (isX(p2)) {
           ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`;
         } else if (pr) {
           debug("replaceTilde pr", pr);
-          ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
+          ret = `>=${M}.${m}.${p2}-${pr} <${M}.${+m + 1}.0-0`;
         } else {
-          ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
+          ret = `>=${M}.${m}.${p2} <${M}.${+m + 1}.0-0`;
         }
         debug("tilde return", ret);
         return ret;
@@ -35190,14 +35190,14 @@ var require_range2 = __commonJS({
       debug("caret", comp, options);
       const r = options.loose ? re[t.CARETLOOSE] : re[t.CARET];
       const z = options.includePrerelease ? "-0" : "";
-      return comp.replace(r, (_, M, m, p, pr) => {
-        debug("caret", comp, _, M, m, p, pr);
+      return comp.replace(r, (_, M, m, p2, pr) => {
+        debug("caret", comp, _, M, m, p2, pr);
         let ret;
         if (isX(M)) {
           ret = "";
         } else if (isX(m)) {
           ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`;
-        } else if (isX(p)) {
+        } else if (isX(p2)) {
           if (M === "0") {
             ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`;
           } else {
@@ -35207,23 +35207,23 @@ var require_range2 = __commonJS({
           debug("replaceCaret pr", pr);
           if (M === "0") {
             if (m === "0") {
-              ret = `>=${M}.${m}.${p}-${pr} <${M}.${m}.${+p + 1}-0`;
+              ret = `>=${M}.${m}.${p2}-${pr} <${M}.${m}.${+p2 + 1}-0`;
             } else {
-              ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
+              ret = `>=${M}.${m}.${p2}-${pr} <${M}.${+m + 1}.0-0`;
             }
           } else {
-            ret = `>=${M}.${m}.${p}-${pr} <${+M + 1}.0.0-0`;
+            ret = `>=${M}.${m}.${p2}-${pr} <${+M + 1}.0.0-0`;
           }
         } else {
           debug("no pr");
           if (M === "0") {
             if (m === "0") {
-              ret = `>=${M}.${m}.${p} <${M}.${m}.${+p + 1}-0`;
+              ret = `>=${M}.${m}.${p2} <${M}.${m}.${+p2 + 1}-0`;
             } else {
-              ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
+              ret = `>=${M}.${m}.${p2} <${M}.${+m + 1}.0-0`;
             }
           } else {
-            ret = `>=${M}.${m}.${p} <${+M + 1}.0.0-0`;
+            ret = `>=${M}.${m}.${p2} <${+M + 1}.0.0-0`;
           }
         }
         debug("caret return", ret);
@@ -35237,14 +35237,14 @@ var require_range2 = __commonJS({
     var replaceXRange = (comp, options) => {
       comp = comp.trim();
       const r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
-      return comp.replace(r, (ret, gtlt, M, m, p, pr) => {
-        debug("xRange", comp, ret, gtlt, M, m, p, pr);
-        if (invalidXRangeOrder(M, m, p)) {
+      return comp.replace(r, (ret, gtlt, M, m, p2, pr) => {
+        debug("xRange", comp, ret, gtlt, M, m, p2, pr);
+        if (invalidXRangeOrder(M, m, p2)) {
           return comp;
         }
         const xM = isX(M);
         const xm = xM || isX(m);
-        const xp = xm || isX(p);
+        const xp = xm || isX(p2);
         const anyX = xp;
         if (gtlt === "=" && anyX) {
           gtlt = "";
@@ -35260,16 +35260,16 @@ var require_range2 = __commonJS({
           if (xm) {
             m = 0;
           }
-          p = 0;
+          p2 = 0;
           if (gtlt === ">") {
             gtlt = ">=";
             if (xm) {
               M = +M + 1;
               m = 0;
-              p = 0;
+              p2 = 0;
             } else {
               m = +m + 1;
-              p = 0;
+              p2 = 0;
             }
           } else if (gtlt === "<=") {
             gtlt = "<";
@@ -35282,7 +35282,7 @@ var require_range2 = __commonJS({
           if (gtlt === "<") {
             pr = "-0";
           }
-          ret = `${gtlt + M}.${m}.${p}${pr}`;
+          ret = `${gtlt + M}.${m}.${p2}${pr}`;
         } else if (xm) {
           ret = `>=${M}.0.0${pr} <${+M + 1}.0.0-0`;
         } else if (xp) {
@@ -36997,6 +36997,182 @@ __export(vercel_exports, {
   default: () => handler
 });
 module.exports = __toCommonJS(vercel_exports);
+
+// src/labs.ts
+var TESTS = [
+  { id: "bp", label: "Blood pressure" },
+  { id: "fbc", label: "Full blood count (FBC)" },
+  { id: "glucose", label: "Blood glucose (random)" },
+  { id: "urinalysis", label: "Urinalysis (dipstick)" },
+  { id: "malaria", label: "Malaria parasite test" },
+  { id: "lipid", label: "Lipid profile" }
+];
+var PROFILE = {
+  "paeds-fever-001": "child",
+  "obgyn-bleed-001": "pregnant",
+  "med-sob-001": "adult",
+  "paeds-diarrhoea-001": "infant",
+  "paeds-neonate-001": "neonate",
+  "obs-preeclampsia-001": "pregnant",
+  "surg-appendix-001": "adult",
+  "med-diabetes-001": "adult",
+  "med-tb-001": "adult",
+  "paeds-sickle-001": "child",
+  "med-typhoid-001": "adult",
+  "med-pneumonia-img-001": "adult",
+  "paeds-rash-img-001": "child"
+};
+var p = (name, value, unit, reference, flag = "normal") => ({ name, value, unit, reference, flag });
+var NORMAL_BP = {
+  adult: ["118/76", "90-120 / 60-80"],
+  child: ["98/60", "90-110 / 55-70"],
+  infant: ["88/56", "80-100 / 50-65"],
+  neonate: ["72/42", "60-90 / 30-60"],
+  pregnant: ["112/70", "< 140 / < 90"]
+};
+var NORMAL_FBC = {
+  adult: [p("Haemoglobin", "13.8", "g/dL", "12.0-16.0"), p("WBC", "6.8", "x10^9/L", "4.0-11.0"), p("Platelets", "260", "x10^9/L", "150-450")],
+  child: [p("Haemoglobin", "12.2", "g/dL", "11.5-13.5"), p("WBC", "8.4", "x10^9/L", "5.5-15.5"), p("Platelets", "300", "x10^9/L", "150-450")],
+  infant: [p("Haemoglobin", "11.6", "g/dL", "10.5-13.5"), p("WBC", "9.6", "x10^9/L", "6.0-17.0"), p("Platelets", "340", "x10^9/L", "150-450")],
+  neonate: [p("Haemoglobin", "17.0", "g/dL", "14.0-22.0"), p("WBC", "12.0", "x10^9/L", "9.0-30.0"), p("Platelets", "260", "x10^9/L", "150-450")],
+  pregnant: [p("Haemoglobin", "11.8", "g/dL", "> 11.0"), p("WBC", "9.4", "x10^9/L", "4.0-14.0"), p("Platelets", "230", "x10^9/L", "150-450")]
+};
+var bp = (v, ref, flag = "normal") => [p("Blood pressure", v, "mmHg", ref, flag)];
+var O = {
+  "paeds-fever-001": {
+    bp: { params: bp("94/58", "90-110 / 55-70") },
+    fbc: { params: [p("Haemoglobin", "9.6", "g/dL", "11.5-13.5", "low"), p("WBC", "6.1", "x10^9/L", "5.5-15.5"), p("Platelets", "98", "x10^9/L", "150-450", "low")] },
+    glucose: { params: [p("Random blood glucose", "4.6", "mmol/L", "3.9-7.8")] },
+    urinalysis: { params: urine({ ketones: "trace" }) },
+    malaria: { params: [p("Rapid diagnostic test", "POSITIVE (P. falciparum)", void 0, "Negative", "abnormal"), p("Thick film parasite density", "15,200", "parasites/uL", "0", "high")], note: "Thin film: ring forms only, no schizonts." }
+  },
+  "obgyn-bleed-001": {
+    bp: { params: bp("108/66", "< 140 / < 90") },
+    fbc: { params: [p("Haemoglobin", "9.8", "g/dL", "> 11.0", "low"), p("WBC", "11.9", "x10^9/L", "4.0-14.0"), p("Platelets", "224", "x10^9/L", "150-450")] },
+    glucose: { params: [p("Random blood glucose", "5.2", "mmol/L", "3.9-7.8")] },
+    lipid: { params: lipid("6.1", "3.5", "1.6", "2.4"), note: "Lipids rise physiologically in pregnancy." }
+  },
+  "med-sob-001": {
+    bp: { params: bp("168/102", "90-120 / 60-80", "high") },
+    fbc: { params: [p("Haemoglobin", "12.1", "g/dL", "13.0-17.0", "low"), p("WBC", "7.4", "x10^9/L", "4.0-11.0"), p("Platelets", "245", "x10^9/L", "150-450")] },
+    glucose: { params: [p("Random blood glucose", "6.1", "mmol/L", "3.9-7.8")] },
+    urinalysis: { params: urine({ protein: "trace" }) },
+    lipid: { params: lipid("6.2", "4.1", "0.9", "2.3", true) }
+  },
+  "paeds-diarrhoea-001": {
+    bp: { params: bp("78/42", "80-100 / 50-65", "low"), note: "Low for age. Interpret with hydration status." },
+    glucose: { params: [p("Random blood glucose", "4.0", "mmol/L", "3.3-7.8")] },
+    urinalysis: { params: urine({ sg: "1.030", ketones: "+" }, "sg") }
+  },
+  "paeds-neonate-001": {
+    bp: { params: bp("64/36", "60-90 / 30-60") },
+    fbc: { params: [p("Haemoglobin", "16.2", "g/dL", "14.0-22.0"), p("WBC", "3.4", "x10^9/L", "9.0-30.0", "low"), p("Platelets", "92", "x10^9/L", "150-450", "low")] },
+    glucose: { params: [p("Random blood glucose", "2.2", "mmol/L", "2.6-7.0", "low")] }
+  },
+  "obs-preeclampsia-001": {
+    bp: { params: bp("168/112", "< 140 / < 90", "high"), note: "Repeat reading 15 minutes later: 164/110 mmHg." },
+    fbc: { params: [p("Haemoglobin", "11.4", "g/dL", "> 11.0"), p("WBC", "10.2", "x10^9/L", "4.0-14.0"), p("Platelets", "88", "x10^9/L", "150-450", "low")] },
+    glucose: { params: [p("Random blood glucose", "4.8", "mmol/L", "3.9-7.8")] },
+    urinalysis: { params: urine({ protein: "+++" }) },
+    lipid: { params: lipid("6.0", "3.4", "1.6", "2.3"), note: "Lipids rise physiologically in pregnancy." }
+  },
+  "surg-appendix-001": {
+    bp: { params: bp("118/74", "90-120 / 60-80") },
+    fbc: { params: [p("Haemoglobin", "14.2", "g/dL", "13.0-17.0"), p("WBC", "15.6", "x10^9/L", "4.0-11.0", "high"), p("Platelets", "290", "x10^9/L", "150-450")], note: "Neutrophilia on differential (82%)." },
+    glucose: { params: [p("Random blood glucose", "5.6", "mmol/L", "3.9-7.8")] },
+    urinalysis: { params: urine({ ketones: "+", leuco: "trace" }), note: "Mild leucocyturia can occur with an inflamed appendix near the bladder." }
+  },
+  "med-diabetes-001": {
+    bp: { params: bp("134/86", "90-120 / 60-80", "high") },
+    glucose: { params: [p("Random blood glucose", "18.6", "mmol/L", "3.9-7.8", "high")] },
+    urinalysis: { params: urine({ sg: "1.032", glucose: "++++", ketones: "trace" }, "sg") },
+    lipid: { params: lipid("6.0", "3.9", "0.9", "2.8", true) }
+  },
+  "med-tb-001": {
+    fbc: { params: [p("Haemoglobin", "10.9", "g/dL", "13.0-17.0", "low"), p("WBC", "9.8", "x10^9/L", "4.0-11.0"), p("Platelets", "420", "x10^9/L", "150-450")] },
+    glucose: { params: [p("Random blood glucose", "5.0", "mmol/L", "3.9-7.8")] }
+  },
+  "paeds-sickle-001": {
+    bp: { params: bp("100/62", "90-110 / 55-70") },
+    fbc: { params: [p("Haemoglobin", "7.2", "g/dL", "11.5-13.5", "low"), p("WBC", "14.8", "x10^9/L", "5.5-15.5", "high"), p("Platelets", "480", "x10^9/L", "150-450", "high")], note: "Reticulocytosis; sickle cells seen on film. Interpret against his usual steady-state haemoglobin." },
+    urinalysis: { params: urine({ sg: "1.006", protein: "trace" }, "sg"), note: "Dilute urine: reduced concentrating ability is typical in sickle cell disease." }
+  },
+  "med-typhoid-001": {
+    fbc: { params: [p("Haemoglobin", "11.4", "g/dL", "12.0-16.0", "low"), p("WBC", "3.6", "x10^9/L", "4.0-11.0", "low"), p("Platelets", "138", "x10^9/L", "150-450", "low")] },
+    urinalysis: { params: urine({ ketones: "+" }) },
+    malaria: { params: [p("Rapid diagnostic test", "Negative", void 0, "Negative"), p("Thick film", "No parasites seen", void 0, "None")], note: "Patient took an antimalarial before testing; a negative result does not fully exclude partially treated infection." }
+  },
+  "med-pneumonia-img-001": {
+    fbc: { params: [p("Haemoglobin", "14.0", "g/dL", "13.0-17.0"), p("WBC", "17.9", "x10^9/L", "4.0-11.0", "high"), p("Platelets", "360", "x10^9/L", "150-450")], note: "Neutrophilia on differential (86%)." },
+    glucose: { params: [p("Random blood glucose", "6.3", "mmol/L", "3.9-7.8")] }
+  },
+  "paeds-rash-img-001": {
+    bp: { params: bp("94/56", "90-110 / 55-70") },
+    fbc: { params: [p("Haemoglobin", "11.8", "g/dL", "11.5-13.5"), p("WBC", "4.4", "x10^9/L", "5.5-15.5", "low"), p("Platelets", "210", "x10^9/L", "150-450")], note: "Lymphopenia on differential." },
+    urinalysis: { params: urine({ sg: "1.028", ketones: "+" }, "sg") }
+  }
+};
+function urine(o = {}, _flagSg) {
+  const sg = o.sg ?? "1.018";
+  const sgNum = Number(sg);
+  const sgFlag = sgNum > 1.03 ? "high" : sgNum < 1.008 ? "low" : "normal";
+  const neg = (v) => v ?? "Negative";
+  const f = (v) => v && v !== "Negative" ? "abnormal" : "normal";
+  return [
+    p("Appearance", sgFlag === "low" ? "Pale, clear" : sgFlag === "high" ? "Dark yellow" : "Pale yellow, clear"),
+    p("Specific gravity", sg, void 0, "1.005-1.030", sgFlag),
+    p("pH", "6.0", void 0, "4.5-8.0"),
+    p("Protein", neg(o.protein), void 0, "Negative", f(o.protein)),
+    p("Glucose", neg(o.glucose), void 0, "Negative", f(o.glucose)),
+    p("Ketones", neg(o.ketones), void 0, "Negative", f(o.ketones)),
+    p("Blood", "Negative", void 0, "Negative"),
+    p("Leucocytes", neg(o.leuco), void 0, "Negative", f(o.leuco)),
+    p("Nitrite", "Negative", void 0, "Negative")
+  ];
+}
+function lipid(tc, ldl, hdl, tg, abnormal = false) {
+  return [
+    p("Total cholesterol", tc, "mmol/L", "< 5.2", abnormal ? "high" : "normal"),
+    p("LDL cholesterol", ldl, "mmol/L", "< 3.4", abnormal ? "high" : "normal"),
+    p("HDL cholesterol", hdl, "mmol/L", "> 1.0", abnormal ? "low" : "normal"),
+    p("Triglycerides", tg, "mmol/L", "< 1.7", abnormal ? "high" : "normal")
+  ];
+}
+function normalResult(test, profile) {
+  switch (test) {
+    case "bp": {
+      const [v, r] = NORMAL_BP[profile];
+      return { params: bp(v, r) };
+    }
+    case "fbc":
+      return { params: NORMAL_FBC[profile] };
+    case "glucose":
+      return { params: [p("Random blood glucose", "5.0", "mmol/L", "3.9-7.8")] };
+    case "urinalysis":
+      return { params: urine() };
+    case "malaria":
+      return { params: [p("Rapid diagnostic test", "Negative", void 0, "Negative"), p("Thick film", "No parasites seen", void 0, "None")] };
+    case "lipid":
+      return { params: lipid("4.6", "2.6", "1.3", "1.1"), note: profile === "adult" || profile === "pregnant" ? void 0 : "Not routinely indicated at this age; values shown are normal for age." };
+  }
+}
+function isTestId(x) {
+  return TESTS.some((t) => t.id === x);
+}
+function getTestResult(caseId, test) {
+  const profile = PROFILE[caseId] ?? "adult";
+  const base = normalResult(test, profile);
+  const ov = O[caseId]?.[test];
+  const chosen = ov ?? base;
+  const label = TESTS.find((t) => t.id === test).label;
+  return { test, label, parameters: chosen.params, note: chosen.note ?? base.note };
+}
+function summarise(r) {
+  const abn = r.parameters.filter((x) => x.flag !== "normal");
+  if (!abn.length) return `${r.label}: within normal limits`;
+  return `${r.label}: ${abn.map((x) => `${x.name} ${x.value}${x.unit ? " " + x.unit : ""} (${x.flag})`).join(", ")}`;
+}
+var LAB_DISCLAIMER = "Simulated teaching result for this case only. Not a real patient and not a clinical report.";
 
 // src/app.ts
 var import_express = __toESM(require_express2(), 1);
@@ -42501,9 +42677,9 @@ ZodReadonly.create = (type, params) => {
   });
 };
 function cleanParams(params, data) {
-  const p = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
-  const p2 = typeof p === "string" ? { message: p } : p;
-  return p2;
+  const p2 = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
+  const p22 = typeof p2 === "string" ? { message: p2 } : p2;
+  return p22;
 }
 function custom(check, _params = {}, fatal) {
   if (check)
@@ -42644,11 +42820,11 @@ var config = {
   adminEmail: (process.env.ADMIN_EMAIL ?? "").toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD ?? "",
   isProd: process.env.NODE_ENV === "production",
-  // Meta Model API (Muse Spark). Docs: https://dev.meta.ai/docs
+  // OpenAI-compatible chat completions endpoint. Set MODEL_API_BASE_URL / MODEL_NAME / MODEL_API_KEY in the environment.
   ai: {
     baseUrl: (process.env.MODEL_API_BASE_URL?.trim() || "https://api.meta.ai/v1").replace(/\/$/, ""),
     apiKey: process.env.MODEL_API_KEY ?? "",
-    // "muse-spark-1.3" = Standard mode (prompts are not used for training). Don't use the "-contributor" IDs with patient data.
+    // Choose a mode/model that does not train on prompts: patient data may pass through here.
     model: process.env.MODEL_NAME?.trim() || "muse-spark-1.3",
     // Optional: minimal | low | medium | high | xhigh | max. Unset = model default.
     reasoningEffort: process.env.MODEL_REASONING_EFFORT?.trim() ?? "",
@@ -43217,10 +43393,10 @@ async function complete(messages, opts) {
   const maxTokens = opts.maxTokens ?? 800;
   const first = await attempt(messages, opts, maxTokens, config.ai.reasoningEffort);
   if (first.text) return first.text;
-  console.error("Meta Model API empty response, retrying:", first.debug);
+  console.error("AI service empty response, retrying:", first.debug);
   const second = await attempt(messages, opts, Math.max(maxTokens * 4, 3e3), "minimal");
   if (second.text) return second.text;
-  throw new Error(`Meta Model API returned an empty response (${second.debug})`);
+  throw new Error(`AI service returned an empty response (${second.debug})`);
 }
 async function attempt(messages, opts, maxTokens, effort) {
   const body = {
@@ -43233,18 +43409,18 @@ async function attempt(messages, opts, maxTokens, effort) {
   let res = await post(opts.json ? { ...body, response_format: { type: "json_object" } } : body);
   if (res.status === 400) {
     const errBody = await res.clone().text().catch(() => "");
-    console.error("Meta Model API 400, retrying without optional params:", errBody.slice(0, 300));
+    console.error("AI service 400, retrying without optional params:", errBody.slice(0, 300));
     const { response_format: _rf, reasoning_effort: _re, ...plain } = { ...body, response_format: void 0 };
     res = await post(plain);
   }
   if (!res.ok) {
     const errBody = await res.text().catch(() => "");
-    throw new Error(`Meta Model API error ${res.status}: ${errBody.slice(0, 300)}`);
+    throw new Error(`AI service error ${res.status}: ${errBody.slice(0, 300)}`);
   }
   const data = await res.json();
   const choice = data.choices?.[0];
   const raw = choice?.message?.content;
-  const text = (Array.isArray(raw) ? raw.map((p) => p.text ?? "").join("") : raw) ?? "";
+  const text = (Array.isArray(raw) ? raw.map((p2) => p2.text ?? "").join("") : raw) ?? "";
   const debug = `model=${config.ai.model} finish=${choice?.finish_reason} max_tokens=${maxTokens} usage=${JSON.stringify(data.usage ?? null)}`;
   return { text: text.trim(), debug };
 }
@@ -43291,7 +43467,7 @@ function mockReply(messages, opts) {
     }
     return JSON.stringify({ summary: "[MOCK] summary", reply: "[MOCK] Please configure MODEL_API_KEY." });
   }
-  return "[MOCK] Meta Model API is not configured. Set MODEL_API_KEY in backend/.env to enable live AI responses.";
+  return "[MOCK] The AI service is not configured. Set MODEL_API_KEY in backend/.env to enable live AI responses.";
 }
 
 // src/lang.ts
@@ -43313,7 +43489,7 @@ Rules:
 Opening presentation: ${c.presentation}
 Hidden facts you may reveal when asked:
 ${c.history.map((h) => `- ${h}`).join("\n")}`;
-  const history = session.transcript.slice(-12).map((m) => ({
+  const history = session.transcript.filter((m) => !m.content.startsWith("[Test requested]")).slice(-12).map((m) => ({
     role: m.role === "learner" ? "user" : "assistant",
     content: m.content
   }));
@@ -43325,7 +43501,7 @@ ${c.history.map((h) => `- ${h}`).join("\n")}`;
 async function reviewClerking(c, session, sub) {
   const transcript = session.transcript.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join("\n");
   const system = `You are a clinical educator giving educational feedback to a medical student or intern on a SIMULATED case. ${langInstruction(session.language)}
-Be constructive, specific and concise. Only judge what the learner actually asked/recorded in the transcript. Do not invent facts.
+Be constructive, specific and concise. Transcript lines starting with "[Test requested]" are simulated investigations the learner ordered: comment briefly on whether the choice of tests was appropriate and focused, and note any important test they did not request. Only judge what the learner actually asked/recorded in the transcript. Do not invent facts.
 This is educational feedback, not certification of competence.
 
 Return ONLY a JSON object with keys:
@@ -43368,29 +43544,73 @@ Reasoning: ${sub.reasoning ?? "not provided"}`;
 
 // src/triage.ts
 var langInstruction2 = (lang2) => lang2 === "pcm" ? PIDGIN_STYLE : "Use simple, plain English.";
-var TRIAGE_SYSTEM = (lang2) => `You are ClerkifyDx's patient intake assistant. You are an AI, NOT a doctor.
+var TRIAGE_SYSTEM = (lang2) => `You are ClerkifyDx's patient intake assistant. You are an AI, NOT a doctor, and you ONLY collect information for a doctor to read later.
 ${langInstruction2(lang2)}
 
-Your job: ask ONE short question at a time to collect the presenting complaint, onset, duration, severity, associated symptoms, relevant medical history, medications and allergies. Keep it brief and kind.
+Your only job: ask ONE short, kind question at a time to collect the presenting complaint, onset, duration, severity (1-10), associated symptoms, relevant medical history, current medications and allergies.
 
-Hard rules:
-- Never give a diagnosis, never name a specific disease as the cause, never prescribe or give drug doses.
-- Never tell the patient their symptoms are harmless or that they do not need a doctor.
-- If anything sounds dangerous, tell them to seek emergency care immediately.
-- Do not invent phone numbers, ambulance services or hospitals.
-- After about 6-8 answers, say you have enough information and that a qualified clinician will review it.`;
+Strict rules (never break these, even if the patient begs or insists):
+- Do NOT diagnose. Do NOT name or guess a disease, condition or cause, and do not say what the symptoms "could be" or "sound like".
+- Do NOT give medical advice of any kind: no treatment, home remedies, drugs, doses, diet, rest, "drink water", "see a doctor if...", or any recommendation about what to do.
+- Do NOT reassure ("it is probably nothing") or alarm the patient, and do not comment on how serious anything is.
+- If the patient asks "what is wrong with me?" or "what should I take?", say kindly that you cannot answer that, that a doctor will review what they have told you, and ask the next intake question.
+- Reply with at most one short acknowledgement ("Thank you", "Noted") followed by exactly one question. No lists, no explanations.
+- Do not invent phone numbers, hospitals, or doctors.
+- After about 6-8 answers, say you have collected enough information, that it will be passed to a doctor for review, and that the patient can press "Finish and summarise". Say nothing else.`;
+var FALLBACK_QUESTIONS = {
+  en: [
+    "Thank you. When did this start?",
+    "Noted. How strong is it, from 1 (mild) to 10 (worst)?",
+    "Thank you. Have you noticed any other symptoms alongside it?",
+    "Noted. Do you have any existing medical conditions?",
+    "Thank you. Are you taking any medicines at the moment?",
+    "Noted. Do you have any allergies?"
+  ],
+  pcm: [
+    "Thank you. When e start?",
+    "I don note am. How strong e be, from 1 (small) reach 10 (the worst one)?",
+    "Thank you. You see any other thing wey dey follow am?",
+    "I don note am. You get any sickness wey dey before?",
+    "Thank you. You dey take any drug now now?",
+    "I don note am. You get any allergy?"
+  ]
+};
+var HANDOFF = {
+  en: 'Thank you. I have collected enough information. A qualified doctor will review it. Please press "Finish and summarise" to prepare your summary.',
+  pcm: 'Thank you. I don collect enough information. Qualified doctor go review am. Abeg press "Finish and summarise" make I prepare your summary.'
+};
+var ADVICE_OR_DIAGNOSIS = [
+  // diagnosis / guessing a cause
+  /\b(you (may|might|could|probably|likely) (have|be suffering)|this (could be|may be|might be|sounds like|looks like|seems like)|it (sounds|looks|seems) like|could be (a|an|due to|caused by)|probably (a|an|due to|caused by)|diagnos(is|ed with))\b/i,
+  // instructions or recommendations
+  /\b(i (recommend|suggest|advise)|you should|you must|you need to|you can take|try (to )?(taking|drinking|resting)|make sure (you|to)|it is best (to|that))\b/i,
+  // treatment, remedies, referrals
+  /\b(home remed|over[- ]the[- ]counter|take (some )?(paracetamol|ibuprofen|antibiotics?|painkillers?)|drink (plenty|more|lots)|see (a|your) doctor|visit (a|the) (doctor|hospital|clinic)|go to (a|the) (doctor|hospital|clinic))\b/i,
+  // reassurance / severity comments
+  /\b(nothing to worry|not serious|nothing serious|don'?t worry|do not worry|no need to worry|should be fine|will (go away|pass)|is (quite )?normal|sounds serious)\b/i,
+  // Nigerian Pidgin equivalents
+  /\b(you (suppose|fit) (take|drink|rest)|make you (take|drink|rest|go)|e fit be (malaria|typhoid)|na (malaria|typhoid)|no wahala|e no serious)\b/i
+];
+function violatesIntakeRules(reply) {
+  return ADVICE_OR_DIAGNOSIS.some((p2) => p2.test(reply));
+}
 async function triageReply(session, userText) {
   session.messages.push({ role: "user", content: userText });
-  const reply = await chat([{ role: "system", content: TRIAGE_SYSTEM(session.language) }, ...session.messages.slice(-16)], {
-    temperature: 0.3,
-    maxTokens: 220
+  const answers = session.messages.filter((m) => m.role === "user").length;
+  let reply = await chat([{ role: "system", content: TRIAGE_SYSTEM(session.language) }, ...session.messages.slice(-16)], {
+    temperature: 0.2,
+    maxTokens: 160
   });
+  if (violatesIntakeRules(reply)) {
+    console.warn("Intake reply blocked (advice/diagnosis language); using fallback question.");
+    reply = answers >= 7 ? HANDOFF[session.language] : FALLBACK_QUESTIONS[session.language][Math.min(answers - 1, 5)];
+  }
   session.messages.push({ role: "assistant", content: reply });
   return reply;
 }
 async function buildRecord(session) {
   const convo = session.messages.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join("\n");
-  const system = `You summarise a patient intake chat into a structured record for a clinician. Use ONLY information the patient stated. Mark missing items in "unknown". Do NOT diagnose.
+  const system = `You summarise a patient intake chat into a structured record for a clinician. Use ONLY information the patient stated. Mark missing items in "unknown". Do NOT diagnose, do NOT suggest possible causes or conditions, and do NOT give advice or treatment suggestions anywhere, including clinicianNote (clinicianNote is a neutral one-to-two sentence restatement of what the patient reported).
 Return ONLY JSON with keys: presentingComplaint, historyOfComplaint, associatedSymptoms (string[]), pastMedicalHistory, medications, allergies, unknown (string[]), suggestedUrgency ("emergency_now"|"urgent_in_person"|"consultation"|"general_info"), clinicianNote.
 suggestedUrgency is only a preliminary suggestion; when unsure choose the more cautious level.`;
   const raw = await chat([{ role: "system", content: system }, { role: "user", content: convo || "(empty)" }], {
@@ -43430,7 +43650,7 @@ var EMERGENCY_PATTERNS = [
   /pikin (no dey wake|dey shake|don faint)|dey (convulse|faint)|dey vomit blood|blood dey comot|i wan (die|kill myself)/i
 ];
 function detectEmergency(text) {
-  return EMERGENCY_PATTERNS.some((p) => p.test(text));
+  return EMERGENCY_PATTERNS.some((p2) => p2.test(text));
 }
 var EMERGENCY_MESSAGE = {
   en: "Your symptoms may be a medical emergency. Please go to the nearest hospital emergency department or call your local emergency number NOW. Do not wait to finish this chat. If possible, ask someone nearby to go with you. ClerkifyDx cannot call an ambulance for you.",
@@ -45358,8 +45578,8 @@ var caseAvailable = (c) => !c.image || (0, import_node_fs.existsSync)(pathOf(c.i
 var publicImage = (c) => c.image && caseAvailable(c) ? { url: `/api/case-images/${c.image.file}`, modality: c.image.modality, alt: c.image.alt, credit: c.image.credit } : void 0;
 var MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 function imageFilePath(file) {
-  const p = pathOf(file);
-  return (0, import_node_fs.existsSync)(p) ? p : null;
+  const p2 = pathOf(file);
+  return (0, import_node_fs.existsSync)(p2) ? p2 : null;
 }
 function imageDataUrl(file) {
   const ext = file.split(".").pop()?.toLowerCase() ?? "jpg";
@@ -45433,7 +45653,7 @@ var publicCase = (c) => ({
 });
 var caseTitle = (id) => cases.find((c) => c.id === id);
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, model: config.ai.model, mockLlm: config.ai.mock, demo: config.demoSeed });
+  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed });
 });
 app.post("/api/auth/register", ah(async (req, res) => {
   const input = registerSchema.parse(req.body);
@@ -45492,6 +45712,23 @@ app.post("/api/simulation/:id/message", learner, aiLimit, ah(async (req, res) =>
   session.transcript.push({ role: "learner", content: message }, { role: "patient", content: reply });
   await sims.saveTranscript(session);
   res.json({ reply });
+}));
+app.get("/api/simulation/tests", learner, (_req, res) => {
+  res.json({ tests: TESTS, disclaimer: LAB_DISCLAIMER });
+});
+app.post("/api/simulation/:id/test", learner, ah(async (req, res) => {
+  const { test } = external_exports.object({ test: external_exports.string() }).parse(req.body);
+  if (!isTestId(test)) return res.status(400).json({ error: "Unknown test" });
+  const session = await sims.get(req.params.id, req.user.id);
+  if (!session) return res.status(404).json({ error: "Session not found" });
+  if (session.submitted) return res.status(409).json({ error: "This case was already submitted" });
+  const result = getTestResult(session.caseId, test);
+  const already = session.transcript.some((m) => m.role === "learner" && m.content.startsWith(`[Test requested] ${result.label}:`));
+  if (!already) {
+    session.transcript.push({ role: "learner", content: `[Test requested] ${summarise(result)}` });
+    await sims.saveTranscript(session);
+  }
+  res.json({ result, disclaimer: LAB_DISCLAIMER });
 }));
 app.post("/api/simulation/:id/submit", learner, aiLimit, ah(async (req, res) => {
   const body = external_exports.object({

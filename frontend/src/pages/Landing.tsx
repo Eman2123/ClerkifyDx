@@ -107,7 +107,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
               <button className="big secondary" onClick={onPatient}>Describe my symptoms</button>
             </div>
             {error && <p className="error">{error}</p>}
-            <div className="chips"><span>English + Nigerian Pidgin</span><span>Built on Meta Muse Spark</span><span>AI never diagnoses</span></div>
+            <div className="chips"><span>English + Nigerian Pidgin</span><span>Built for Nigerian clinical training</span><span>AI never diagnoses</span></div>
           </div>
           <div className="scene">
           <div className="sheet" aria-label="Example of a simulated clerking">
@@ -189,7 +189,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
       </section>
 
       <section className="sec alt"><div className="in">
-        <h2>Built on Meta Muse Spark</h2>
+        <h2>How ClerkifyDx helps</h2>
         <div className="meta">
           <div><h3>AI patient</h3><p>Plays the case from a hidden script and reveals history only when asked.</p></div>
           <div><h3>Clerking feedback</h3><p>Returns structured feedback: strengths, omissions, red flags and reasoning.</p></div>
@@ -211,7 +211,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
           {demo ? DEMOS.map((d) => <button key={d.email} className="big secondary" disabled={busy} onClick={() => tryDemo(d.email)}>{d.label}</button>)
                 : <button className="big secondary" onClick={onSignup}>Create an account</button>}
         </div>
-        <small>Prototype for the Meta Global AI Developer Hackathon. Not a medical device and not clinically validated.</small>
+        <small>Prototype. Not a medical device and not clinically validated.</small>
       </section>
     </div>
   );

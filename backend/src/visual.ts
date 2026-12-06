@@ -35,7 +35,7 @@ export interface ImageReading {
   imageMismatch: boolean;
 }
 
-/** Muse Spark (vision) compares the learner's reading of the image against hidden reference findings. */
+/** The vision model compares the learner's reading of the image against hidden reference findings. */
 export async function readImage(c: ClinicalCase, interpretation: string, lang: Language): Promise<ImageReading> {
   if (!c.image) throw new Error("Case has no image");
   const system = `You are a clinical educator giving educational feedback on a learner's image interpretation of a SIMULATED teaching case. ${
