@@ -101,7 +101,7 @@ export default function App() {
           </div>
         )}
       </header>
-      {mock && <div className="banner">Demo mode: Meta Model API key not set, AI replies are placeholders.</div>}
+      {mock && <div className="banner">Demo mode: AI service key not set, AI replies are placeholders.</div>}
       {user?.role === "doctor" && !user.verified && (
         <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>
       )}
@@ -145,7 +145,7 @@ export default function App() {
         <p className="f-note">{tr(language, "footer")}</p>
         <div className="f-bottom">
           <span>© {new Date().getFullYear()} ClerkifyDx</span>
-          <span>Prototype built on Meta Muse Spark · Not a medical device</span>
+          <span>Prototype · Not a medical device</span>
         </div>
       </footer>}
     </div>
