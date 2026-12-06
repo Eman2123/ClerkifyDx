@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { tr } from "../i18n";
-import { api, apiUrl, type CaseSummary, type Feedback, type ImageReading, type Language } from "../api";
+import { api, apiUrl, type CaseSummary, type Feedback, type ImageReading, type Language, type LabResult, type TestId } from "../api";
 
 interface Msg {
   from: "you" | "patient";
@@ -25,6 +25,10 @@ export default function Student({ language }: { language: Language }) {
   } | null>(null);
   const [imgText, setImgText] = useState("");
   const [imgReading, setImgReading] = useState<ImageReading | null>(null);
+  const [tests, setTests] = useState<{ id: TestId; label: string }[]>([]);
+  const [labDisclaimer, setLabDisclaimer] = useState("");
+  const [labs, setLabs] = useState<LabResult[]>([]);
+  const [labBusy, setLabBusy] = useState<TestId | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,6 +37,9 @@ export default function Student({ language }: { language: Language }) {
       .then((d) => setCases(d.cases))
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoadingCases(false));
+  }, []);
+  useEffect(() => {
+    api.labTests().then((d) => { setTests(d.tests); setLabDisclaimer(d.disclaimer); }).catch(() => { /* lab panel simply stays hidden */ });
   }, []);
   useEffect(() => {
     // Block body on purpose: an effect must not return the scroll call's result.
@@ -46,6 +53,7 @@ export default function Student({ language }: { language: Language }) {
       setSession({ id: s.sessionId, c: s.case });
       setMsgs([{ from: "patient", text: s.case.presentation }]);
       setResult(null);
+      setLabs([]);
       setImgText("");
       setImgReading(null);
       setForm({ historySummary: "", diagnosis: "", differentials: "", reasoning: "" });
@@ -67,6 +75,20 @@ export default function Student({ language }: { language: Language }) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function requestTest(id: TestId) {
+    if (!session || labBusy || result) return;
+    setLabBusy(id);
+    setError("");
+    try {
+      const r = await api.requestTest(session.id, id);
+      setLabs((l) => (l.some((x) => x.test === id) ? l : [...l, r.result]));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLabBusy(null);
     }
   }
 
@@ -180,6 +202,41 @@ export default function Student({ language }: { language: Language }) {
                   <p className="muted">AI feedback is a learning aid and may contain errors.</p>
                 </div>
               )}
+            </div>
+          )}
+          {tests.length > 0 && (
+            <div className="labs" aria-label="Request investigations">
+              <h4>Request investigations</h4>
+              <p className="muted small">Order tests as you clerk, before you decide on a diagnosis. Results are simulated for this case.</p>
+              <div className="lab-btns">
+                {tests.map((t) => {
+                  const done = labs.some((l) => l.test === t.id);
+                  return (
+                    <button key={t.id} type="button" className="fchip" aria-pressed={done} disabled={!!labBusy || !!result} onClick={() => requestTest(t.id)}>
+                      {done ? "✓ " : "+ "}{t.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {labs.map((l) => (
+                <div key={l.test} className="lab-card">
+                  <b>{l.label}</b>
+                  <table>
+                    <thead><tr><th>Test</th><th>Result</th><th>Reference</th></tr></thead>
+                    <tbody>
+                      {l.parameters.map((p) => (
+                        <tr key={p.name} className={p.flag === "normal" ? "" : `flag-${p.flag}`}>
+                          <td>{p.name}</td>
+                          <td><b>{p.value}</b>{p.unit ? ` ${p.unit}` : ""}{p.flag === "high" ? " ▲" : p.flag === "low" ? " ▼" : p.flag === "abnormal" ? " ●" : ""}</td>
+                          <td>{p.reference ?? "-"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {l.note && <small className="muted">{l.note}</small>}
+                </div>
+              ))}
+              {labs.length > 0 && <p className="muted small">{labDisclaimer}</p>}
             </div>
           )}
           <div className="chat" aria-live="polite">
