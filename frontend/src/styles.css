@@ -471,3 +471,23 @@ h2.lp-label{font-family:var(--font);font-size:15px;font-weight:700;letter-spacin
 [data-theme=dark] .lp-close{background:#050C1A}
 [data-theme=dark] h2.lp-label{color:var(--accent)}
 @media(max-width:560px){.lp-table{font-size:14px}.lp-table td:nth-child(2){white-space:nowrap}}
+
+/* illustrations and the interactive bits */
+.lp-row.has-art{grid-template-columns:170px minmax(0,1fr) 250px}
+.lp-art{align-self:start;padding-top:6px}.lp-art svg{width:100%;height:auto;display:block}
+.lp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.lp-tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;padding:7px 12px}
+.lp-tabs button:hover:not(:disabled){background:var(--tint)}
+.lp-tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.lp-table{min-height:150px}
+.lp-try{max-width:640px;margin:20px 0 22px}
+.lp-try-h{font-weight:700;margin:0 0 8px}
+.lp-try-btns{display:grid;gap:8px}
+.lp-try-btns button{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;font-weight:500;padding:11px 14px}
+.lp-try-btns button:hover:not(:disabled){background:var(--tint)}
+.lp-try-btns button.on{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.lp-try-out{margin-top:10px;padding:14px 16px;border-left:4px solid var(--brand);background:var(--tint);color:var(--ink);font-size:15px;min-height:76px}
+.lp-try-out.red{border-left-color:var(--danger);background:var(--danger-bg);color:#5c1510}
+[data-theme=dark] .lp-try-out.red{color:#ffd2cd}
+@media(max-width:1000px){.lp-row.has-art{grid-template-columns:170px minmax(0,1fr)}.lp-art{display:none}}
+@media(max-width:860px){.lp-row.has-art{grid-template-columns:1fr}}
