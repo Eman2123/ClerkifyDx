@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { api, setToken, type User } from "../api";
+import { api, type User } from "../api";
 import { gsap, ScrollTrigger, prefersReduced } from "../motion";
 
 
@@ -82,7 +82,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
 
   async function tryDemo(email: string) {
     setBusy(true); setError("");
-    try { const r = await api.login(email, "Demo12345"); setToken(r.token); onAuth(r.user); }
+    try { const r = await api.login(email, "Demo12345"); onAuth(r.user); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }

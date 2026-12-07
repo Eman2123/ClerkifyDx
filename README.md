@@ -498,7 +498,11 @@ The Vite frontend is expected at:
 | `MODEL_API_BASE_URL` | Provider default (see `config.ts`) | Base URL of an OpenAI-compatible chat API. |
 | `MODEL_NAME` | Provider default (see `config.ts`) | Model identifier. |
 | `MODEL_REASONING_EFFORT` | Unset | Optional model reasoning configuration. |
-| `JWT_SECRET` | Development placeholder | Set a long, random secret for deployment. |
+| `JWT_SECRET` | Development placeholder | Set a long, random secret for deployment. Required in production. |
+| `APP_URL` | `http://localhost:5173` | Public URL of the web app, used in email links. Set it to your deployed URL. |
+| `RESEND_API_KEY` | Unset | Resend API key for verification and password-reset emails. Without it, accounts activate immediately and password reset is off (development only). |
+| `EMAIL_FROM` | `ClerkifyDx <onboarding@resend.dev>` | Sender address. Use an address on a domain you verified in Resend; the default only delivers to your own Resend account email. |
+| `COOKIE_SAMESITE` | `lax` | Use `none` only if the API runs on a different site from the web app. |
 | `ADMIN_EMAIL` | Unset | Optional initial administrator email. |
 | `ADMIN_PASSWORD` | Unset | Optional initial administrator password. |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin(s), comma-separated. |
@@ -607,7 +611,10 @@ The live-demo architecture is designed to run from one Vercel project:
 | `DATABASE_URL` | Neon pooled connection string |
 | `MODEL_API_KEY` | AI model API key |
 | `JWT_SECRET` | Long, random secret |
-| `ALLOW_DEMO_SEED` | `true` only when enabling shared public demo accounts |
+| `APP_URL` | Your deployed URL, for example `https://your-app.vercel.app` |
+| `RESEND_API_KEY` | Resend API key (needed for email verification and password reset) |
+| `EMAIL_FROM` | Sender on your verified Resend domain |
+| `ALLOW_DEMO_SEED` | Leave unset in production. `true` creates shared demo accounts with a public password |
 
 5. Deploy the project.
 6. Open `https://<your-app>.vercel.app/api/health` and verify the response. For live model mode, `mockLlm` should be `false`.

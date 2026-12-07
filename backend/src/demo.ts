@@ -13,8 +13,9 @@ export const demoAccounts = [
 
 export async function seedDemo(log: (m: string) => void = () => {}): Promise<void> {
   for (const a of demoAccounts) {
-    const r = await register({ ...a, password: DEMO_PASSWORD });
-    log(r ? `created  ${a.email}` : `exists   ${a.email}`);
+    if (await queryOne("SELECT 1 AS x FROM users WHERE email = $1", [a.email])) { log(`exists   ${a.email}`); continue; }
+    await register({ ...a, password: DEMO_PASSWORD }, {}, { emailVerified: true });
+    log(`created  ${a.email}`);
   }
   const doc = await queryOne<{ id: string }>("SELECT id FROM users WHERE email = $1", ["doctor@clerkifydx.demo"]);
   if (doc && !(await profiles.get(doc.id))) {

@@ -10,7 +10,10 @@ import { sims, triages } from "./store.js";
 import { patientReply, reviewClerking } from "./simulation.js";
 import { buildRecord, triageReply } from "./triage.js";
 import { AI_DISCLAIMER, EMERGENCY_MESSAGE, detectEmergency } from "./safety.js";
-import { login, loginSchema, optionalAuth, register, registerSchema, requireAuth, seedAdmin } from "./auth.js";
+import {
+  audit, clearSession, ctxOf, emailSchema, login, loginSchema, logoutEverywhere, optionalAuth, originGuard, recentAudit, register, registerSchema,
+  requestPasswordReset, requireAuth, resendVerification, resetPassword, resetSchema, seedAdmin, setSession, tokenSchema, verifyEmail,
+} from "./auth.js";
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
 import { seedDemo } from "./demo.js";
@@ -19,11 +22,15 @@ import { initDb } from "./db.js";
 const app = express();
 if (config.isProd) app.set("trust proxy", 1); // behind Vercel's proxy: needed for correct client IPs in rate limiting
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: config.corsOrigins }));
+app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
+app.use("/api", originGuard);
 
 // Brute-force protection on auth, and a cap on LLM-backed endpoints (cost control).
-app.use("/api/auth", rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
+// Applied per route (not to /auth/me, which every page load calls).
+const authLimit = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+// Emailing endpoints: stop anyone using us to spam a mailbox.
+const emailLimit = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
 const aiLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
 // Anonymous intake start creates a database row, so cap it per IP.
 const triageStartLimit = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: true, legacyHeaders: false });
@@ -51,22 +58,63 @@ app.get("/api/health", (_req, res) => {
 });
 
 // ---------- Auth ----------
-app.post("/api/auth/register", ah(async (req, res) => {
+app.post("/api/auth/register", authLimit, ah(async (req, res) => {
   const input = registerSchema.parse(req.body);
-  const result = await register(input);
-  if (!result) return res.status(409).json({ error: "An account with this email already exists" });
-  res.status(201).json(result);
+  const result = await register(input, ctxOf(req));
+  if (!result) return res.status(409).json({ error: "An account with this email already exists" }); // only when email is not configured
+  if (result.kind === "logged_in") {
+    setSession(res, result.user.id, result.tokenVersion);
+    return res.status(201).json({ user: result.user });
+  }
+  // Same answer whether or not the address was already registered.
+  res.status(202).json({ pending: true, message: "Check your email to confirm your address, then log in." });
 }));
 
-app.post("/api/auth/login", ah(async (req, res) => {
+app.post("/api/auth/login", authLimit, ah(async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
-  const result = await login(email, password);
-  if (!result) return res.status(401).json({ error: "Incorrect email or password" });
-  res.json(result);
+  const r = await login(email, password, ctxOf(req));
+  if (!r.ok) {
+    if (r.reason === "locked") return res.status(429).json({ error: "Too many failed attempts. Try again in 15 minutes, or reset your password.", code: "locked" });
+    if (r.reason === "unverified") return res.status(403).json({ error: "Please confirm your email first. Check your inbox.", code: "email_unverified" });
+    return res.status(401).json({ error: "Incorrect email or password" });
+  }
+  setSession(res, r.user.id, r.tokenVersion);
+  res.json({ user: r.user });
+}));
+
+app.post("/api/auth/logout", optionalAuth, ah(async (req, res) => {
+  if (req.user) await logoutEverywhere(req.user.id, ctxOf(req));
+  clearSession(res);
+  res.json({ ok: true });
 }));
 
 app.get("/api/auth/me", requireAuth(), ah(async (req, res) => {
   res.json({ user: req.user });
+}));
+
+app.post("/api/auth/verify-email", authLimit, ah(async (req, res) => {
+  const { token } = tokenSchema.parse(req.body);
+  if (!(await verifyEmail(token, ctxOf(req)))) return res.status(400).json({ error: "This confirmation link is invalid or has expired. Request a new one from the login page." });
+  res.json({ ok: true });
+}));
+
+app.post("/api/auth/resend-verification", emailLimit, ah(async (req, res) => {
+  const { email } = emailSchema.parse(req.body);
+  await resendVerification(email, ctxOf(req));
+  res.status(202).json({ message: "If that address needs confirming, we have sent a new link." });
+}));
+
+app.post("/api/auth/forgot-password", emailLimit, ah(async (req, res) => {
+  const { email } = emailSchema.parse(req.body);
+  await requestPasswordReset(email, ctxOf(req));
+  res.status(202).json({ message: "If an account exists for that address, we have sent a reset link." });
+}));
+
+app.post("/api/auth/reset-password", authLimit, ah(async (req, res) => {
+  const { token, password } = resetSchema.parse(req.body);
+  if (!(await resetPassword(token, password, ctxOf(req)))) return res.status(400).json({ error: "This reset link is invalid or has expired. Request a new one." });
+  clearSession(res);
+  res.json({ ok: true });
 }));
 
 // ---------- Student simulation (students & interns only) ----------
@@ -289,7 +337,12 @@ app.get("/api/admin/doctors", requireAuth("admin"), ah(async (req, res) => {
 app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (req, res) => {
   const { approve } = z.object({ approve: z.boolean() }).parse(req.body);
   if (!(await profiles.review(req.params.userId, approve))) return res.status(404).json({ error: "Doctor profile not found" });
+  await audit("doctor_review", req.user!.id, ctxOf(req), `${approve ? "approved" : "rejected"} ${req.params.userId}`);
   res.json({ ok: true });
+}));
+
+app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
+  res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
 }));
 
 /** Verified doctors only. No contact details are exposed. */

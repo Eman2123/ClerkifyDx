@@ -425,3 +425,7 @@ button.pill,.pill{border-radius:999px}
 
 /* Phones: a 3-row sticky header would cover a quarter of the screen, so let it scroll away. */
 @media(max-width:700px){.header{position:static;margin-top:10px}.pt-side,.clerk,.record{position:static}}
+
+.notice{margin:0;padding:10px 12px;border-radius:10px;background:var(--tint);color:var(--brand-d);font-size:14px;font-weight:600}
+[data-theme=dark] .notice{color:var(--accent)}
+.auth-form .switch{display:block;margin-top:6px}

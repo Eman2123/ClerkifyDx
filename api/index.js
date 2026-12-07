@@ -1031,12 +1031,12 @@ var require_debug = __commonJS({
     exports2.formatters = {};
     var prevTime;
     function selectColor(namespace) {
-      var hash2 = 0, i;
+      var hash3 = 0, i;
       for (i in namespace) {
-        hash2 = (hash2 << 5) - hash2 + namespace.charCodeAt(i);
-        hash2 |= 0;
+        hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
+        hash3 |= 0;
       }
-      return exports2.colors[Math.abs(hash2) % exports2.colors.length];
+      return exports2.colors[Math.abs(hash3) % exports2.colors.length];
     }
     function createDebug(namespace) {
       function debug() {
@@ -17662,12 +17662,12 @@ var require_debug2 = __commonJS({
     exports2.formatters = {};
     var prevTime;
     function selectColor(namespace) {
-      var hash2 = 0, i;
+      var hash3 = 0, i;
       for (i in namespace) {
-        hash2 = (hash2 << 5) - hash2 + namespace.charCodeAt(i);
-        hash2 |= 0;
+        hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
+        hash3 |= 0;
       }
-      return exports2.colors[Math.abs(hash2) % exports2.colors.length];
+      return exports2.colors[Math.abs(hash3) % exports2.colors.length];
     }
     function createDebug(namespace) {
       function debug() {
@@ -18382,12 +18382,12 @@ var require_debug3 = __commonJS({
     exports2.formatters = {};
     var prevTime;
     function selectColor(namespace) {
-      var hash2 = 0, i;
+      var hash3 = 0, i;
       for (i in namespace) {
-        hash2 = (hash2 << 5) - hash2 + namespace.charCodeAt(i);
-        hash2 |= 0;
+        hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
+        hash3 |= 0;
       }
-      return exports2.colors[Math.abs(hash2) % exports2.colors.length];
+      return exports2.colors[Math.abs(hash3) % exports2.colors.length];
     }
     function createDebug(namespace) {
       function debug() {
@@ -19948,12 +19948,12 @@ var require_debug4 = __commonJS({
     exports2.formatters = {};
     var prevTime;
     function selectColor(namespace) {
-      var hash2 = 0, i;
+      var hash3 = 0, i;
       for (i in namespace) {
-        hash2 = (hash2 << 5) - hash2 + namespace.charCodeAt(i);
-        hash2 |= 0;
+        hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
+        hash3 |= 0;
       }
-      return exports2.colors[Math.abs(hash2) % exports2.colors.length];
+      return exports2.colors[Math.abs(hash3) % exports2.colors.length];
     }
     function createDebug(namespace) {
       function debug() {
@@ -20268,9 +20268,9 @@ var require_etag = __commonJS({
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash2 = crypto2.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash3 = crypto2.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
-      return '"' + len.toString(16) + "-" + hash2 + '"';
+      return '"' + len.toString(16) + "-" + hash3 + '"';
     }
     function etag(entity, options) {
       if (entity == null) {
@@ -23471,9 +23471,9 @@ var require_response = __commonJS({
       return this;
     };
     res.links = function(links) {
-      var link = this.get("Link") || "";
-      if (link) link += ", ";
-      return this.set("Link", link + Object.keys(links).map(function(rel) {
+      var link2 = this.get("Link") || "";
+      if (link2) link2 += ", ";
+      return this.set("Link", link2 + Object.keys(links).map(function(rel) {
         return "<" + links[rel] + '>; rel="' + rel + '"';
       }).join(", "));
     };
@@ -26789,12 +26789,12 @@ var require_common2 = __commonJS({
       createDebug.skips = [];
       createDebug.formatters = {};
       function selectColor(namespace) {
-        let hash2 = 0;
+        let hash3 = 0;
         for (let i = 0; i < namespace.length; i++) {
-          hash2 = (hash2 << 5) - hash2 + namespace.charCodeAt(i);
-          hash2 |= 0;
+          hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
+          hash3 |= 0;
         }
-        return createDebug.colors[Math.abs(hash2) % createDebug.colors.length];
+        return createDebug.colors[Math.abs(hash3) % createDebug.colors.length];
       }
       createDebug.selectColor = selectColor;
       function createDebug(namespace) {
@@ -28877,7 +28877,7 @@ var require_utils4 = __commonJS({
     var nodeCrypto2 = require("crypto");
     module2.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes2,
+      randomBytes: randomBytes3,
       deriveKey,
       sha256,
       hashByName,
@@ -28887,7 +28887,7 @@ var require_utils4 = __commonJS({
     var webCrypto = nodeCrypto2.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes2(length) {
+    function randomBytes3(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string) {
@@ -28895,12 +28895,12 @@ var require_utils4 = __commonJS({
         return nodeCrypto2.createHash("md5").update(string, "utf-8").digest("hex");
       } catch (e) {
         const data = typeof string === "string" ? textEncoder.encode(string) : string;
-        const hash2 = await subtleCrypto.digest("MD5", data);
-        return Array.from(new Uint8Array(hash2)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        const hash3 = await subtleCrypto.digest("MD5", data);
+        return Array.from(new Uint8Array(hash3)).map((b) => b.toString(16).padStart(2, "0")).join("");
       }
     }
-    async function postgresMd5PasswordHash(user, password, salt) {
-      const inner = await md5(password + user);
+    async function postgresMd5PasswordHash(user, password2, salt) {
+      const inner = await md5(password2 + user);
       const outer = await md5(Buffer.concat([Buffer.from(inner), salt]));
       return "md5" + outer;
     }
@@ -28914,8 +28914,8 @@ var require_utils4 = __commonJS({
       const key = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
       return await subtleCrypto.sign("HMAC", key, textEncoder.encode(msg));
     }
-    async function deriveKey(password, salt, iterations) {
-      const key = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+    async function deriveKey(password2, salt, iterations) {
+      const key = await subtleCrypto.importKey("raw", textEncoder.encode(password2), "PBKDF2", false, ["deriveBits"]);
       const params = { name: "PBKDF2", hash: "SHA-256", salt, iterations };
       return await subtleCrypto.deriveBits(params, key, 32 * 8, ["deriveBits"]);
     }
@@ -29041,10 +29041,10 @@ var require_sasl = __commonJS({
     "use strict";
     var crypto2 = require_utils4();
     var { signatureAlgorithmHashFromCertificate } = require_cert_signatures();
-    function saslprep(password) {
+    function saslprep(password2) {
       const nonAsciiSpace = /[\u00A0\u1680\u2000-\u200B\u202F\u205F\u3000]/g;
       const mappedToNothing = /[\u00AD\u034F\u1806\u180B\u180C\u180D\u200C\u200D\u2060\uFE00-\uFE0F\uFEFF]/g;
-      return password.replace(nonAsciiSpace, " ").replace(mappedToNothing, "").normalize("NFKC");
+      return password2.replace(nonAsciiSpace, " ").replace(mappedToNothing, "").normalize("NFKC");
     }
     var DEFAULT_MAX_SCRAM_ITERATIONS = 1e5;
     function startSession(mechanisms, stream, scramMaxIterations = DEFAULT_MAX_SCRAM_ITERATIONS) {
@@ -29067,14 +29067,14 @@ var require_sasl = __commonJS({
         scramMaxIterations
       };
     }
-    async function continueSession(session, password, serverData, stream) {
+    async function continueSession(session, password2, serverData, stream) {
       if (session.message !== "SASLInitialResponse") {
         throw new Error("SASL: Last message was not SASLInitialResponse");
       }
-      if (typeof password !== "string") {
+      if (typeof password2 !== "string") {
         throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string");
       }
-      if (password === "") {
+      if (password2 === "") {
         throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a non-empty string");
       }
       if (typeof serverData !== "string") {
@@ -29106,7 +29106,7 @@ var require_sasl = __commonJS({
       const clientFinalMessageWithoutProof = "c=" + channelBinding + ",r=" + sv.nonce;
       const authMessage = clientFirstMessageBare + "," + serverFirstMessage + "," + clientFinalMessageWithoutProof;
       const saltBytes = Buffer.from(sv.salt, "base64");
-      const saltedPassword = await crypto2.deriveKey(saslprep(password), saltBytes, sv.iteration);
+      const saltedPassword = await crypto2.deriveKey(saslprep(password2), saltBytes, sv.iteration);
       const clientKey = await crypto2.hmacSha256(saltedPassword, "Client Key");
       const storedKey = await crypto2.sha256(clientKey);
       const clientSignature = await crypto2.hmacSha256(storedKey, authMessage);
@@ -30189,8 +30189,8 @@ var require_serializer = __commonJS({
       response.writeInt32BE(80877103, 4);
       return response;
     };
-    var password = (password2) => {
-      return writer.addCString(password2).flush(
+    var password2 = (password3) => {
+      return writer.addCString(password3).flush(
         112
         /* code.startup */
       );
@@ -30357,7 +30357,7 @@ var require_serializer = __commonJS({
     );
     var serialize = {
       startup,
-      password,
+      password: password2,
       requestSsl,
       sendSASLInitialResponseMessage,
       sendSCRAMClientFinalMessage,
@@ -30972,8 +30972,8 @@ var require_connection = __commonJS({
       cancel(processID, secretKey) {
         this._send(serialize.cancel(processID, secretKey));
       }
-      password(password) {
-        this._send(serialize.password(password));
+      password(password2) {
+        this._send(serialize.password(password2));
       }
       sendSASLInitialResponseMessage(mechanism, initialResponse) {
         this._send(serialize.sendSASLInitialResponseMessage(mechanism, initialResponse));
@@ -37933,9 +37933,9 @@ var getResetSeconds = (windowMs, resetTime) => {
   return resetSeconds;
 };
 var getPartitionKey = (key) => {
-  const hash2 = (0, import_node_crypto.createHash)("sha256");
-  hash2.update(key);
-  const partitionKey = hash2.digest("hex").slice(0, 12);
+  const hash3 = (0, import_node_crypto.createHash)("sha256");
+  hash3.update(key);
+  const partitionKey = hash3.digest("hex").slice(0, 12);
   return import_node_buffer.Buffer.from(partitionKey).toString("base64");
 };
 var setLegacyHeaders = (response, info) => {
@@ -42817,6 +42817,16 @@ var config = {
   jwtSecret: process.env.JWT_SECRET ?? "dev-only-secret-change-me",
   // Public demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
   demoSeed: process.env.ALLOW_DEMO_SEED === "true",
+  // Public URL of the web app, used for links in emails (e.g. https://clerkifydx.vercel.app). No trailing slash.
+  appUrl: (process.env.APP_URL ?? "http://localhost:5173").replace(/\/$/, ""),
+  email: {
+    // Transactional email through Resend (https://resend.com). Without an API key, email verification and password reset are disabled.
+    apiKey: process.env.RESEND_API_KEY ?? "",
+    from: process.env.EMAIL_FROM ?? "ClerkifyDx <onboarding@resend.dev>",
+    apiUrl: process.env.RESEND_API_URL ?? "https://api.resend.com/emails"
+  },
+  // Session cookie. Use COOKIE_SAMESITE=none only if the API is on a different site than the web app.
+  cookieSameSite: (process.env.COOKIE_SAMESITE ?? "lax").toLowerCase(),
   adminEmail: (process.env.ADMIN_EMAIL ?? "").toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD ?? "",
   isProd: process.env.NODE_ENV === "production",
@@ -42834,6 +42844,7 @@ var config = {
 if (config.isProd && config.jwtSecret === "dev-only-secret-change-me") {
   throw new Error("Set JWT_SECRET in production");
 }
+var emailEnabled = !!config.email.apiKey;
 
 // src/cases.ts
 var cases = [
@@ -43285,6 +43296,32 @@ CREATE TABLE IF NOT EXISTS consultation_messages (
   created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_cmsg ON consultation_messages(consultation_id, created_at, seq);
+
+-- Authentication hardening. Existing accounts default to email_verified = 1 so nobody is locked out by the upgrade.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS auth_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('verify','reset')),
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at BIGINT NOT NULL,
+  used_at BIGINT,
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_user ON auth_tokens(user_id, kind);
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT,
+  event TEXT NOT NULL,
+  detail TEXT,
+  ip TEXT,
+  user_agent TEXT,
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_log(created_at DESC);
 `;
 async function initDb() {
   await pool.query(SCHEMA);
@@ -43730,26 +43767,26 @@ function genSalt(rounds, seed_length, callback) {
       });
     });
 }
-function hashSync(password, salt) {
+function hashSync(password2, salt) {
   if (typeof salt === "undefined") salt = GENSALT_DEFAULT_LOG2_ROUNDS;
   if (typeof salt === "number") salt = genSaltSync(salt);
-  if (typeof password !== "string" || typeof salt !== "string")
-    throw Error("Illegal arguments: " + typeof password + ", " + typeof salt);
-  return _hash(password, salt);
+  if (typeof password2 !== "string" || typeof salt !== "string")
+    throw Error("Illegal arguments: " + typeof password2 + ", " + typeof salt);
+  return _hash(password2, salt);
 }
-function hash(password, salt, callback, progressCallback) {
+function hash(password2, salt, callback, progressCallback) {
   function _async(callback2) {
-    if (typeof password === "string" && typeof salt === "number")
+    if (typeof password2 === "string" && typeof salt === "number")
       genSalt(salt, function(err, salt2) {
-        _hash(password, salt2, callback2, progressCallback);
+        _hash(password2, salt2, callback2, progressCallback);
       });
-    else if (typeof password === "string" && typeof salt === "string")
-      _hash(password, salt, callback2, progressCallback);
+    else if (typeof password2 === "string" && typeof salt === "string")
+      _hash(password2, salt, callback2, progressCallback);
     else
       nextTick(
         callback2.bind(
           this,
-          Error("Illegal arguments: " + typeof password + ", " + typeof salt)
+          Error("Illegal arguments: " + typeof password2 + ", " + typeof salt)
         )
       );
   }
@@ -43775,23 +43812,23 @@ function safeStringCompare(known, unknown) {
   }
   return diff === 0;
 }
-function compareSync(password, hash2) {
-  if (typeof password !== "string" || typeof hash2 !== "string")
-    throw Error("Illegal arguments: " + typeof password + ", " + typeof hash2);
-  if (hash2.length !== 60) return false;
+function compareSync(password2, hash3) {
+  if (typeof password2 !== "string" || typeof hash3 !== "string")
+    throw Error("Illegal arguments: " + typeof password2 + ", " + typeof hash3);
+  if (hash3.length !== 60) return false;
   return safeStringCompare(
-    hashSync(password, hash2.substring(0, hash2.length - 31)),
-    hash2
+    hashSync(password2, hash3.substring(0, hash3.length - 31)),
+    hash3
   );
 }
-function compare(password, hashValue, callback, progressCallback) {
+function compare(password2, hashValue, callback, progressCallback) {
   function _async(callback2) {
-    if (typeof password !== "string" || typeof hashValue !== "string") {
+    if (typeof password2 !== "string" || typeof hashValue !== "string") {
       nextTick(
         callback2.bind(
           this,
           Error(
-            "Illegal arguments: " + typeof password + ", " + typeof hashValue
+            "Illegal arguments: " + typeof password2 + ", " + typeof hashValue
           )
         )
       );
@@ -43802,7 +43839,7 @@ function compare(password, hashValue, callback, progressCallback) {
       return;
     }
     hash(
-      password,
+      password2,
       hashValue.substring(0, 29),
       function(err, comp) {
         if (err) callback2(err);
@@ -43826,22 +43863,22 @@ function compare(password, hashValue, callback, progressCallback) {
       });
     });
 }
-function getRounds(hash2) {
-  if (typeof hash2 !== "string")
-    throw Error("Illegal arguments: " + typeof hash2);
-  return parseInt(hash2.split("$")[2], 10);
+function getRounds(hash3) {
+  if (typeof hash3 !== "string")
+    throw Error("Illegal arguments: " + typeof hash3);
+  return parseInt(hash3.split("$")[2], 10);
 }
-function getSalt(hash2) {
-  if (typeof hash2 !== "string")
-    throw Error("Illegal arguments: " + typeof hash2);
-  if (hash2.length !== 60)
-    throw Error("Illegal hash length: " + hash2.length + " != 60");
-  return hash2.substring(0, 29);
+function getSalt(hash3) {
+  if (typeof hash3 !== "string")
+    throw Error("Illegal arguments: " + typeof hash3);
+  if (hash3.length !== 60)
+    throw Error("Illegal hash length: " + hash3.length + " != 60");
+  return hash3.substring(0, 29);
 }
-function truncates(password) {
-  if (typeof password !== "string")
-    throw Error("Illegal arguments: " + typeof password);
-  return utf8Length(password) > 72;
+function truncates(password2) {
+  if (typeof password2 !== "string")
+    throw Error("Illegal arguments: " + typeof password2);
+  return utf8Length(password2) > 72;
 }
 var nextTick = typeof setImmediate === "function" ? setImmediate : typeof scheduler === "object" && typeof scheduler.postTask === "function" ? scheduler.postTask.bind(scheduler) : setTimeout;
 function utf8Length(string) {
@@ -45297,9 +45334,9 @@ function _crypt(b, salt, rounds, callback, progressCallback) {
     while (true) if (typeof (res = next()) !== "undefined") return res || [];
   }
 }
-function _hash(password, salt, callback, progressCallback) {
+function _hash(password2, salt, callback, progressCallback) {
   var err;
-  if (typeof password !== "string" || typeof salt !== "string") {
+  if (typeof password2 !== "string" || typeof salt !== "string") {
     err = Error("Invalid string / salt: Not a string");
     if (callback) {
       nextTick(callback.bind(this, err));
@@ -45334,8 +45371,8 @@ function _hash(password, salt, callback, progressCallback) {
     } else throw err;
   }
   var r1 = parseInt(salt.substring(offset, offset + 1), 10) * 10, r2 = parseInt(salt.substring(offset + 1, offset + 2), 10), rounds = r1 + r2, real_salt = salt.substring(offset + 3, offset + 25);
-  password += minor >= "a" ? "\0" : "";
-  var passwordb = utf8Array(password), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
+  password2 += minor >= "a" ? "\0" : "";
+  var passwordb = utf8Array(password2), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
   function finish(bytes) {
     var res = [];
     res.push("$2");
@@ -45386,57 +45423,156 @@ var bcryptjs_default = {
 
 // src/auth.ts
 var import_jsonwebtoken = __toESM(require_jsonwebtoken(), 1);
+var import_node_crypto3 = require("node:crypto");
+
+// src/email.ts
+async function sendEmail(m) {
+  if (!emailEnabled) throw new Error("Email is not configured");
+  const res = await fetch(config.email.apiUrl, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${config.email.apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: config.email.from, to: [m.to], subject: m.subject, text: m.text, html: m.html })
+  });
+  if (!res.ok) throw new Error(`Email provider error ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+}
+var esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function layout(title, body, button) {
+  return `<!doctype html><html><body style="margin:0;background:#F1F5FD;font-family:Arial,Helvetica,sans-serif;color:#0C1F3F">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden">
+<tr><td style="background:#1E56C4;padding:18px 24px;color:#ffffff;font-size:20px;font-weight:bold">Clerkify<span style="color:#01F4FC">Dx</span></td></tr>
+<tr><td style="padding:24px"><h2 style="margin:0 0 12px;font-size:20px">${esc(title)}</h2>
+<p style="margin:0 0 20px;line-height:1.5;color:#51638A">${body}</p>
+${button ? `<p style="margin:0 0 20px"><a href="${esc(button.url)}" style="background:#2262E0;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">${esc(button.label)}</a></p>
+<p style="margin:0;font-size:12px;color:#51638A;word-break:break-all">If the button does not work, copy this link:<br>${esc(button.url)}</p>` : ""}
+</td></tr></table>
+<p style="font-size:12px;color:#51638A;max-width:480px">ClerkifyDx is not a medical device. If you did not request this email, you can ignore it.</p>
+</td></tr></table></body></html>`;
+}
+var mails = {
+  verify(to, name, url) {
+    return {
+      to,
+      subject: "Confirm your ClerkifyDx email",
+      text: `Hi ${name},
+
+Confirm your email to activate your ClerkifyDx account (link valid for 24 hours):
+${url}
+
+If you did not sign up, ignore this email.`,
+      html: layout("Confirm your email", `Hi ${esc(name)}, confirm your email to activate your account. The link works for 24 hours.`, { label: "Confirm email", url })
+    };
+  },
+  reset(to, name, url) {
+    return {
+      to,
+      subject: "Reset your ClerkifyDx password",
+      text: `Hi ${name},
+
+Use this link to choose a new password (valid for 1 hour):
+${url}
+
+If you did not ask for this, ignore this email. Your password stays the same.`,
+      html: layout("Reset your password", `Hi ${esc(name)}, use the button below to choose a new password. The link works for 1 hour. If you did not ask for this, ignore this email.`, { label: "Choose a new password", url })
+    };
+  },
+  alreadyRegistered(to, name, url) {
+    return {
+      to,
+      subject: "You already have a ClerkifyDx account",
+      text: `Hi ${name},
+
+Someone tried to sign up with this email, but you already have an account. You can reset your password here if needed:
+${url}
+
+If this was not you, ignore this email.`,
+      html: layout("You already have an account", `Hi ${esc(name)}, someone tried to sign up with this email address, but an account already exists. If you forgot your password you can reset it. If this was not you, ignore this email.`, { label: "Reset password", url })
+    };
+  }
+};
+
+// src/auth.ts
 if (config.isProd && config.jwtSecret === "dev-only-secret-change-me") {
   throw new Error("JWT_SECRET must be set in production");
 }
+var password = external_exports.string().min(10, "Password must be at least 10 characters").max(100).refine((p2) => /[A-Za-z]/.test(p2) && /\d/.test(p2), "Password must contain letters and numbers");
 var registerSchema = external_exports.object({
   email: external_exports.string().email().max(200).transform((s) => s.toLowerCase()),
-  password: external_exports.string().min(8).max(100),
-  name: external_exports.string().min(1).max(100),
+  password,
+  name: external_exports.string().trim().min(1).max(100),
   role: external_exports.enum(["student", "intern", "patient", "doctor"])
 });
-var loginSchema = external_exports.object({ email: external_exports.string().email().transform((s) => s.toLowerCase()), password: external_exports.string().min(1) });
-var sign = (u) => import_jsonwebtoken.default.sign({ sub: u.id }, config.jwtSecret, { expiresIn: "7d" });
+var loginSchema = external_exports.object({ email: external_exports.string().email().transform((s) => s.toLowerCase()), password: external_exports.string().min(1).max(100) });
+var emailSchema = external_exports.object({ email: external_exports.string().email().transform((s) => s.toLowerCase()) });
+var tokenSchema = external_exports.object({ token: external_exports.string().min(20).max(200) });
+var resetSchema = external_exports.object({ token: external_exports.string().min(20).max(200), password });
+var SESSION_DAYS = 7;
+var MAX_FAILED_LOGINS = 5;
+var LOCK_MS = 15 * 6e4;
+var VERIFY_TTL_MS = 24 * 60 * 6e4;
+var RESET_TTL_MS = 60 * 6e4;
+var RESEND_COOLDOWN_MS = 6e4;
 var toUser = (r) => ({ id: r.id, email: r.email, name: r.name, role: r.role, verified: !!r.verified });
-async function register(input) {
-  const exists = await queryOne("SELECT 1 AS x FROM users WHERE email = $1", [input.email]);
-  if (exists) return null;
-  const id = newId();
+var hash2 = (s) => (0, import_node_crypto3.createHash)("sha256").update(s).digest("hex");
+var ctxOf = (req) => ({ ip: req.ip, ua: req.get("user-agent") ?? void 0 });
+async function audit(event, userId, ctx = {}, detail) {
   try {
-    await exec("INSERT INTO users (id,email,name,password_hash,role,verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)", [
-      id,
-      input.email,
-      input.name,
-      await bcryptjs_default.hash(input.password, 10),
-      input.role,
-      0,
+    await exec("INSERT INTO audit_log (user_id,event,detail,ip,user_agent,created_at) VALUES ($1,$2,$3,$4,$5,$6)", [
+      userId,
+      event,
+      detail?.slice(0, 300) ?? null,
+      ctx.ip?.slice(0, 64) ?? null,
+      ctx.ua?.slice(0, 200) ?? null,
       Date.now()
     ]);
   } catch (e) {
-    if (e.code === "23505") return null;
-    throw e;
+    console.error("Audit log write failed:", e instanceof Error ? e.message : e);
   }
-  const user = { id, email: input.email, name: input.name, role: input.role, verified: false };
-  return { user, token: sign(user) };
 }
-async function login(email, password) {
-  const row = await queryOne("SELECT * FROM users WHERE email = $1", [email]);
-  const hash2 = row?.password_hash ?? "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidi";
-  const ok = await bcryptjs_default.compare(password, hash2);
-  if (!row || !ok) return null;
-  const user = toUser(row);
-  return { user, token: sign(user) };
+var recentAudit = (limit = 200) => query("SELECT id,user_id,event,detail,ip,created_at FROM audit_log ORDER BY created_at DESC LIMIT $1", [Math.min(Math.max(limit, 1), 500)]);
+var COOKIE = config.isProd ? "__Host-cdx_session" : "cdx_session";
+var sign = (u, tokenVersion) => import_jsonwebtoken.default.sign({ sub: u.id, tv: tokenVersion }, config.jwtSecret, { expiresIn: `${SESSION_DAYS}d` });
+function setSession(res, userId, tokenVersion) {
+  res.cookie(COOKIE, sign({ id: userId }, tokenVersion), {
+    httpOnly: true,
+    secure: config.isProd || config.cookieSameSite === "none",
+    sameSite: config.cookieSameSite,
+    path: "/",
+    maxAge: SESSION_DAYS * 864e5
+  });
+}
+function clearSession(res) {
+  res.clearCookie(COOKIE, { httpOnly: true, secure: config.isProd || config.cookieSameSite === "none", sameSite: config.cookieSameSite, path: "/" });
+}
+function readCookie(req, name) {
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
 }
 async function userFromRequest(req) {
   const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) return null;
+  const token = readCookie(req, COOKIE) ?? (header?.startsWith("Bearer ") ? header.slice(7) : void 0);
+  if (!token) return null;
   try {
-    const payload = import_jsonwebtoken.default.verify(header.slice(7), config.jwtSecret);
+    const payload = import_jsonwebtoken.default.verify(token, config.jwtSecret);
     const row = await queryOne("SELECT * FROM users WHERE id = $1", [payload.sub]);
-    return row ? toUser(row) : null;
+    if (!row || (payload.tv ?? 0) !== row.token_version) return null;
+    return toUser(row);
   } catch {
     return null;
   }
+}
+function originGuard(req, res, next) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  const origin = req.get("origin");
+  if (!origin) return next();
+  try {
+    const o = new URL(origin);
+    if (o.host === req.get("host") || config.corsOrigins.includes(origin.replace(/\/$/, ""))) return next();
+  } catch {
+  }
+  res.status(403).json({ error: "Request blocked: origin not allowed" });
 }
 async function optionalAuth(req, _res, next) {
   try {
@@ -45459,16 +45595,148 @@ function requireAuth(...roles) {
     }
   };
 }
+async function issueToken(userId, kind) {
+  const raw = (0, import_node_crypto3.randomBytes)(32).toString("hex");
+  await exec("DELETE FROM auth_tokens WHERE user_id = $1 AND kind = $2", [userId, kind]);
+  await exec("INSERT INTO auth_tokens (id,user_id,kind,token_hash,expires_at,created_at) VALUES ($1,$2,$3,$4,$5,$6)", [
+    newId(),
+    userId,
+    kind,
+    hash2(raw),
+    Date.now() + (kind === "verify" ? VERIFY_TTL_MS : RESET_TTL_MS),
+    Date.now()
+  ]);
+  return raw;
+}
+async function consumeToken(raw, kind) {
+  const row = await queryOne(
+    "SELECT id,user_id FROM auth_tokens WHERE token_hash = $1 AND kind = $2 AND used_at IS NULL AND expires_at > $3",
+    [hash2(raw), kind, Date.now()]
+  );
+  if (!row) return null;
+  const n = await exec("UPDATE auth_tokens SET used_at = $1 WHERE id = $2 AND used_at IS NULL", [Date.now(), row.id]);
+  return n === 1 ? row.user_id : null;
+}
+var link = (param, token) => `${config.appUrl}/?${param}=${token}`;
+async function mailSafely(label, fn) {
+  try {
+    await fn();
+  } catch (e) {
+    console.error(`${label} email failed:`, e instanceof Error ? e.message : e);
+  }
+}
+async function register(input, ctx = {}, opts = {}) {
+  const existing = await queryOne("SELECT * FROM users WHERE email = $1", [input.email]);
+  if (existing) {
+    await audit("register_duplicate", existing.id, ctx);
+    if (!emailEnabled) return null;
+    await mailSafely("already-registered", () => sendEmail(mails.alreadyRegistered(existing.email, existing.name, `${config.appUrl}/?forgot=1`)));
+    return { kind: "verify_email" };
+  }
+  const id = newId();
+  const autoVerify = opts.emailVerified ?? !emailEnabled;
+  try {
+    await exec("INSERT INTO users (id,email,name,password_hash,role,verified,email_verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [
+      id,
+      input.email,
+      input.name,
+      await bcryptjs_default.hash(input.password, 11),
+      input.role,
+      0,
+      autoVerify ? 1 : 0,
+      Date.now()
+    ]);
+  } catch (e) {
+    if (e.code === "23505") return emailEnabled ? { kind: "verify_email" } : null;
+    throw e;
+  }
+  await audit("register", id, ctx, input.role);
+  if (autoVerify) return { kind: "logged_in", user: { id, email: input.email, name: input.name, role: input.role, verified: false }, tokenVersion: 0 };
+  const token = await issueToken(id, "verify");
+  await mailSafely("verification", () => sendEmail(mails.verify(input.email, input.name, link("verify", token))));
+  return { kind: "verify_email" };
+}
+var DUMMY_HASH = "$2a$11$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidi";
+async function login(email, pw, ctx = {}) {
+  const row = await queryOne("SELECT * FROM users WHERE email = $1", [email]);
+  const ok = await bcryptjs_default.compare(pw, row?.password_hash ?? DUMMY_HASH);
+  if (!row) return { ok: false, reason: "invalid" };
+  if (row.locked_until > Date.now()) {
+    await audit("login_blocked_locked", row.id, ctx);
+    return { ok: false, reason: "locked" };
+  }
+  if (!ok) {
+    const failures = row.failed_logins + 1;
+    if (failures >= MAX_FAILED_LOGINS) {
+      await exec("UPDATE users SET failed_logins = 0, locked_until = $1 WHERE id = $2", [Date.now() + LOCK_MS, row.id]);
+      await audit("account_locked", row.id, ctx, `${MAX_FAILED_LOGINS} failed logins`);
+    } else {
+      await exec("UPDATE users SET failed_logins = $1 WHERE id = $2", [failures, row.id]);
+      await audit("login_failed", row.id, ctx);
+    }
+    return { ok: false, reason: "invalid" };
+  }
+  if (!row.email_verified) {
+    await audit("login_unverified", row.id, ctx);
+    return { ok: false, reason: "unverified" };
+  }
+  if (row.failed_logins) await exec("UPDATE users SET failed_logins = 0 WHERE id = $1", [row.id]);
+  await audit("login", row.id, ctx);
+  return { ok: true, user: toUser(row), tokenVersion: row.token_version };
+}
+async function logoutEverywhere(userId, ctx = {}) {
+  await exec("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId]);
+  await audit("logout", userId, ctx);
+}
+async function verifyEmail(raw, ctx = {}) {
+  const userId = await consumeToken(raw, "verify");
+  if (!userId) return false;
+  await exec("UPDATE users SET email_verified = 1 WHERE id = $1", [userId]);
+  await audit("email_verified", userId, ctx);
+  return true;
+}
+async function resendVerification(email, ctx = {}) {
+  if (!emailEnabled) return;
+  const row = await queryOne("SELECT * FROM users WHERE email = $1", [email]);
+  if (!row || row.email_verified) return;
+  const last = await queryOne("SELECT created_at FROM auth_tokens WHERE user_id = $1 AND kind = 'verify' ORDER BY created_at DESC LIMIT 1", [row.id]);
+  if (last && Date.now() - last.created_at < RESEND_COOLDOWN_MS) return;
+  const token = await issueToken(row.id, "verify");
+  await audit("verification_resent", row.id, ctx);
+  await mailSafely("verification", () => sendEmail(mails.verify(row.email, row.name, link("verify", token))));
+}
+async function requestPasswordReset(email, ctx = {}) {
+  if (!emailEnabled) return;
+  const row = await queryOne("SELECT * FROM users WHERE email = $1", [email]);
+  if (!row) return;
+  const last = await queryOne("SELECT created_at FROM auth_tokens WHERE user_id = $1 AND kind = 'reset' ORDER BY created_at DESC LIMIT 1", [row.id]);
+  if (last && Date.now() - last.created_at < RESEND_COOLDOWN_MS) return;
+  const token = await issueToken(row.id, "reset");
+  await audit("password_reset_requested", row.id, ctx);
+  await mailSafely("password-reset", () => sendEmail(mails.reset(row.email, row.name, link("reset", token))));
+}
+async function resetPassword(raw, newPassword, ctx = {}) {
+  const userId = await consumeToken(raw, "reset");
+  if (!userId) return false;
+  await exec(
+    "UPDATE users SET password_hash = $1, token_version = token_version + 1, failed_logins = 0, locked_until = 0, email_verified = 1 WHERE id = $2",
+    [await bcryptjs_default.hash(newPassword, 11), userId]
+  );
+  await exec("DELETE FROM auth_tokens WHERE user_id = $1", [userId]);
+  await audit("password_reset", userId, ctx);
+  return true;
+}
 async function seedAdmin() {
   if (!config.adminEmail || !config.adminPassword) return;
   const row = await queryOne("SELECT id FROM users WHERE email = $1", [config.adminEmail]);
   if (row) return;
-  await exec("INSERT INTO users (id,email,name,password_hash,role,verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)", [
+  await exec("INSERT INTO users (id,email,name,password_hash,role,verified,email_verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [
     newId(),
     config.adminEmail,
     "Administrator",
-    await bcryptjs_default.hash(config.adminPassword, 10),
+    await bcryptjs_default.hash(config.adminPassword, 11),
     "admin",
+    1,
     1,
     Date.now()
   ]);
@@ -45622,8 +45890,12 @@ var demoAccounts = [
 async function seedDemo(log = () => {
 }) {
   for (const a of demoAccounts) {
-    const r = await register({ ...a, password: DEMO_PASSWORD });
-    log(r ? `created  ${a.email}` : `exists   ${a.email}`);
+    if (await queryOne("SELECT 1 AS x FROM users WHERE email = $1", [a.email])) {
+      log(`exists   ${a.email}`);
+      continue;
+    }
+    await register({ ...a, password: DEMO_PASSWORD }, {}, { emailVerified: true });
+    log(`created  ${a.email}`);
   }
   const doc = await queryOne("SELECT id FROM users WHERE email = $1", ["doctor@clerkifydx.demo"]);
   if (doc && !await profiles.get(doc.id)) {
@@ -45637,9 +45909,11 @@ async function seedDemo(log = () => {
 var app = (0, import_express.default)();
 if (config.isProd) app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use((0, import_cors.default)({ origin: config.corsOrigins }));
+app.use((0, import_cors.default)({ origin: config.corsOrigins, credentials: true }));
 app.use(import_express.default.json({ limit: "100kb" }));
-app.use("/api/auth", rate_limit_default({ windowMs: 15 * 6e4, limit: 30, standardHeaders: true, legacyHeaders: false }));
+app.use("/api", originGuard);
+var authLimit = rate_limit_default({ windowMs: 15 * 6e4, limit: 30, standardHeaders: true, legacyHeaders: false });
+var emailLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 10, standardHeaders: true, legacyHeaders: false });
 var aiLimit = rate_limit_default({ windowMs: 6e4, limit: 30, standardHeaders: true, legacyHeaders: false });
 var triageStartLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 20, standardHeaders: true, legacyHeaders: false });
 var MAX_INTAKE_TURNS = 40;
@@ -45657,20 +45931,55 @@ var caseTitle = (id) => cases.find((c) => c.id === id);
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed });
 });
-app.post("/api/auth/register", ah(async (req, res) => {
+app.post("/api/auth/register", authLimit, ah(async (req, res) => {
   const input = registerSchema.parse(req.body);
-  const result = await register(input);
+  const result = await register(input, ctxOf(req));
   if (!result) return res.status(409).json({ error: "An account with this email already exists" });
-  res.status(201).json(result);
+  if (result.kind === "logged_in") {
+    setSession(res, result.user.id, result.tokenVersion);
+    return res.status(201).json({ user: result.user });
+  }
+  res.status(202).json({ pending: true, message: "Check your email to confirm your address, then log in." });
 }));
-app.post("/api/auth/login", ah(async (req, res) => {
-  const { email, password } = loginSchema.parse(req.body);
-  const result = await login(email, password);
-  if (!result) return res.status(401).json({ error: "Incorrect email or password" });
-  res.json(result);
+app.post("/api/auth/login", authLimit, ah(async (req, res) => {
+  const { email, password: password2 } = loginSchema.parse(req.body);
+  const r = await login(email, password2, ctxOf(req));
+  if (!r.ok) {
+    if (r.reason === "locked") return res.status(429).json({ error: "Too many failed attempts. Try again in 15 minutes, or reset your password.", code: "locked" });
+    if (r.reason === "unverified") return res.status(403).json({ error: "Please confirm your email first. Check your inbox.", code: "email_unverified" });
+    return res.status(401).json({ error: "Incorrect email or password" });
+  }
+  setSession(res, r.user.id, r.tokenVersion);
+  res.json({ user: r.user });
+}));
+app.post("/api/auth/logout", optionalAuth, ah(async (req, res) => {
+  if (req.user) await logoutEverywhere(req.user.id, ctxOf(req));
+  clearSession(res);
+  res.json({ ok: true });
 }));
 app.get("/api/auth/me", requireAuth(), ah(async (req, res) => {
   res.json({ user: req.user });
+}));
+app.post("/api/auth/verify-email", authLimit, ah(async (req, res) => {
+  const { token } = tokenSchema.parse(req.body);
+  if (!await verifyEmail(token, ctxOf(req))) return res.status(400).json({ error: "This confirmation link is invalid or has expired. Request a new one from the login page." });
+  res.json({ ok: true });
+}));
+app.post("/api/auth/resend-verification", emailLimit, ah(async (req, res) => {
+  const { email } = emailSchema.parse(req.body);
+  await resendVerification(email, ctxOf(req));
+  res.status(202).json({ message: "If that address needs confirming, we have sent a new link." });
+}));
+app.post("/api/auth/forgot-password", emailLimit, ah(async (req, res) => {
+  const { email } = emailSchema.parse(req.body);
+  await requestPasswordReset(email, ctxOf(req));
+  res.status(202).json({ message: "If an account exists for that address, we have sent a reset link." });
+}));
+app.post("/api/auth/reset-password", authLimit, ah(async (req, res) => {
+  const { token, password: password2 } = resetSchema.parse(req.body);
+  if (!await resetPassword(token, password2, ctxOf(req))) return res.status(400).json({ error: "This reset link is invalid or has expired. Request a new one." });
+  clearSession(res);
+  res.json({ ok: true });
 }));
 var learner = requireAuth("student", "intern");
 app.get("/api/cases", learner, ah(async (req, res) => {
@@ -45857,7 +46166,11 @@ app.get("/api/admin/doctors", requireAuth("admin"), ah(async (req, res) => {
 app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (req, res) => {
   const { approve } = external_exports.object({ approve: external_exports.boolean() }).parse(req.body);
   if (!await profiles.review(req.params.userId, approve)) return res.status(404).json({ error: "Doctor profile not found" });
+  await audit("doctor_review", req.user.id, ctxOf(req), `${approve ? "approved" : "rejected"} ${req.params.userId}`);
   res.json({ ok: true });
+}));
+app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
+  res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
 }));
 app.get("/api/doctors", requireAuth("patient"), ah(async (req, res) => {
   res.json({ doctors: await profiles.directory(typeof req.query.specialty === "string" ? req.query.specialty : void 0) });

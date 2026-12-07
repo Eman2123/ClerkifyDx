@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { api, getToken, setToken, type Language, type User } from "./api";
+import { api, type Language, type User } from "./api";
 import Student from "./pages/Student";
 import Patient from "./pages/Patient";
 import History from "./pages/History";
-import Auth from "./pages/Auth";
+import Auth, { type AuthMode } from "./pages/Auth";
 import Admin from "./pages/Admin";
 import Doctor from "./pages/Doctor";
 import { MyConsultations } from "./pages/Consult";
@@ -22,7 +22,8 @@ export default function App() {
   const [mock, setMock] = useState<boolean | null>(null);
   const [demo, setDemo] = useState(false);
   const [theme, setTheme] = useTheme();
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [authToken, setAuthToken] = useState<string | undefined>(undefined);
 
   const isLearner = user?.role === "student" || user?.role === "intern";
 
@@ -33,16 +34,27 @@ export default function App() {
 
   useEffect(() => {
     api.health().then((h) => { setMock(h.mockLlm); setDemo(!!h.demo); }).catch(() => setMock(null));
-    if (!getToken()) return setReady(true);
+    // Links from emails: /?verify=TOKEN, /?reset=TOKEN, /?forgot=1. Read once, then remove them from the address bar.
+    const q = new URLSearchParams(window.location.search);
+    const link: [string, AuthMode][] = [["verify", "verify"], ["reset", "reset"], ["forgot", "forgot"]];
+    const hit = link.find(([k]) => q.has(k));
+    if (hit) {
+      setAuthToken(q.get(hit[0]) ?? undefined);
+      setAuthMode(hit[1]);
+      setTab("auth");
+      window.history.replaceState(null, "", window.location.pathname);
+      return setReady(true);
+    }
+    // The session cookie is httpOnly, so just ask the server who we are. A 401 simply means "not logged in".
     api
       .me()
       .then((r) => enter(r.user))
-      .catch(() => setToken(null))
+      .catch(() => { /* anonymous */ })
       .finally(() => setReady(true));
   }, []);
 
   function logout() {
-    setToken(null);
+    api.logout().catch(() => { /* cookie is cleared server-side; ignore network errors */ });
     setUser(null);
     setTab("landing");
   }
@@ -69,7 +81,7 @@ export default function App() {
   if (tab === "auth") {
     return (
       <ErrorBoundary resetKey={tab}>
-        <Auth onAuth={enter} onSkip={() => setTab("patient")} onBack={() => setTab("landing")} demo={demo} initialMode={authMode} key={authMode} theme={theme} onTheme={setTheme} />
+        <Auth onAuth={enter} onSkip={() => setTab("patient")} onBack={() => setTab("landing")} demo={demo} initialMode={authMode} token={authToken} key={authMode} theme={theme} onTheme={setTheme} />
       </ErrorBoundary>
     );
   }

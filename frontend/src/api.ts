@@ -58,24 +58,21 @@ export interface User {
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? "").replace(/\/$/, "");
 export const apiUrl = (path: string) => `${API_BASE}${path}`;
 
-const TOKEN_KEY = "clerkifydx_token";
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
-
 export class ApiError extends Error {
-  constructor(message: string, public status: number) {
+  constructor(message: string, public status: number, public code?: string) {
     super(message);
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getToken();
+  // The session lives in an httpOnly cookie that the browser sends for us; JavaScript never sees the token.
   const res = await fetch(apiUrl(`/api${path}`), {
     ...init,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError((data as { error?: string }).error ?? `Request failed (${res.status})`, res.status);
+  if (!res.ok) throw new ApiError((data as { error?: string }).error ?? `Request failed (${res.status})`, res.status, (data as { code?: string }).code);
   return data as T;
 }
 
@@ -130,8 +127,13 @@ export const api = {
     post<{ messages: ChatMessageView[]; emergencyNotice?: string }>(`/consultations/${id}/messages`, { body }),
   cancelConsult: (id: string) => post<{ status: string }>(`/consultations/${id}/cancel`, {}),
   register: (b: { email: string; password: string; name: string; role: Exclude<Role, "admin"> }) =>
-    post<{ user: User; token: string }>("/auth/register", b),
-  login: (email: string, password: string) => post<{ user: User; token: string }>("/auth/login", { email, password }),
+    post<{ user?: User; pending?: boolean; message?: string }>("/auth/register", b),
+  login: (email: string, password: string) => post<{ user: User }>("/auth/login", { email, password }),
+  logout: () => post<{ ok: boolean }>("/auth/logout", {}),
+  verifyEmail: (token: string) => post<{ ok: boolean }>("/auth/verify-email", { token }),
+  resendVerification: (email: string) => post<{ message: string }>("/auth/resend-verification", { email }),
+  forgotPassword: (email: string) => post<{ message: string }>("/auth/forgot-password", { email }),
+  resetPassword: (token: string, password: string) => post<{ ok: boolean }>("/auth/reset-password", { token, password }),
   me: () => request<{ user: User }>("/auth/me"),
   learning: () => request<LearningHistory>("/me/learning"),
   records: () =>

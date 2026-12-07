@@ -20,6 +20,15 @@ These routes require the `student` or `intern` role.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/cases` | List available cases; optional `department` and `difficulty` query filters |
+| POST | `/auth/register` | Create an account. Password: 10+ characters with letters and numbers. Returns `202 {pending:true}` and emails a confirmation link (the same reply whether or not the address was already registered). Without an email provider the account is active at once and a session cookie is set |
+| POST | `/auth/login` | Log in. Sets an httpOnly session cookie. `403 email_unverified` until the email is confirmed; `429 locked` for 15 minutes after 5 wrong passwords |
+| POST | `/auth/logout` | Ends the session on the server for every device |
+| GET | `/auth/me` | The current user, or 401 |
+| POST | `/auth/verify-email` | `{token}` from the confirmation email. Single use, valid 24 hours |
+| POST | `/auth/resend-verification` | `{email}`. Always `202`; throttled |
+| POST | `/auth/forgot-password` | `{email}`. Always `202`; emails a link valid for 1 hour |
+| POST | `/auth/reset-password` | `{token, password}`. Single use; ends all existing sessions and clears any lockout |
+| GET | `/admin/audit` | Admin only. Recent security events (registrations, logins, failures, lockouts, resets, doctor reviews) |
 | POST | `/simulation/start` | Start a case session with `caseId` and `language` (`en` or `pcm`) |
 | GET | `/simulation/:id` | Retrieve an owned session, transcript and any submitted result |
 | POST | `/simulation/:id/message` | Send a learner message (1–500 characters) |

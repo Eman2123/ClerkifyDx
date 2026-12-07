@@ -55,3 +55,14 @@ The public demo must use synthetic data only. Do not enter real patient names, c
 ## Before any real-world pilot
 
 Obtain a security review, privacy/legal review, clinician-reviewed emergency protocols, clinically reviewed educational cases, a documented retention/deletion policy, and an appropriate consent process. Disable public demo seeding and use a controlled environment. Do not represent the application as clinically validated until that work has actually been completed.
+
+## Authentication and sessions
+
+- Passwords are hashed with bcrypt (cost 11) and must be at least 10 characters with letters and numbers.
+- Sessions use a signed token in an `httpOnly`, `Secure`, `SameSite=Lax` cookie (`__Host-` prefixed in production), so page scripts cannot read it. Logout and password reset increase a per-user token version, which ends every existing session on the server.
+- Email must be confirmed before first login. Confirmation and reset links hold a random 256-bit token; only its SHA-256 hash is stored. Links are single use and expire (24 hours for confirmation, 1 hour for reset).
+- Sign-up, resend and forgot-password give the same reply whether or not an address is registered, so they cannot be used to discover accounts. A person who already has an account is emailed instead.
+- After 5 wrong passwords an account is locked for 15 minutes. Login, sign-up, reset and email endpoints are also rate limited per IP.
+- Write requests that carry the cookie must come from this site or an allowed CORS origin.
+- An audit log records registrations, logins, failures, lockouts, verifications, resets and doctor reviews (never passwords or tokens). Admins can read it at `/api/admin/audit`.
+- Not yet implemented: two-factor authentication, per-device session management, and automatic pruning of old audit and token rows.
