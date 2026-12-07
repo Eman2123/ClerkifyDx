@@ -204,41 +204,6 @@ export default function Student({ language }: { language: Language }) {
               )}
             </div>
           )}
-          {tests.length > 0 && (
-            <div className="labs" aria-label="Request investigations">
-              <h4>Request investigations</h4>
-              <p className="muted small">Order tests as you clerk, before you decide on a diagnosis. Results are simulated for this case.</p>
-              <div className="lab-btns">
-                {tests.map((t) => {
-                  const done = labs.some((l) => l.test === t.id);
-                  return (
-                    <button key={t.id} type="button" className="fchip" aria-pressed={done} disabled={!!labBusy || !!result} onClick={() => requestTest(t.id)}>
-                      {done ? "✓ " : "+ "}{t.label}
-                    </button>
-                  );
-                })}
-              </div>
-              {labs.map((l) => (
-                <div key={l.test} className="lab-card">
-                  <b>{l.label}</b>
-                  <table>
-                    <thead><tr><th>Test</th><th>Result</th><th>Reference</th></tr></thead>
-                    <tbody>
-                      {l.parameters.map((p) => (
-                        <tr key={p.name} className={p.flag === "normal" ? "" : `flag-${p.flag}`}>
-                          <td>{p.name}</td>
-                          <td><b>{p.value}</b>{p.unit ? ` ${p.unit}` : ""}{p.flag === "high" ? " ▲" : p.flag === "low" ? " ▼" : p.flag === "abnormal" ? " ●" : ""}</td>
-                          <td>{p.reference ?? "-"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {l.note && <small className="muted">{l.note}</small>}
-                </div>
-              ))}
-              {labs.length > 0 && <p className="muted small">{labDisclaimer}</p>}
-            </div>
-          )}
           <div className="chat" aria-live="polite">
             {msgs.slice(1).length === 0 && <p className="chat-hint">Start by asking an open question, then narrow down.</p>}
             {msgs.slice(1).map((m, i) => <div key={i} className={`bubble ${m.from}`}>{m.text}</div>)}
@@ -253,6 +218,42 @@ export default function Student({ language }: { language: Language }) {
             <button onClick={send} disabled={busy || !input.trim()}>{tr(L, "send")}</button>
           </div>
         </div>
+
+        {tests.length > 0 && (
+          <div className="panel labs" aria-label="Request investigations">
+            <h4>Request investigations</h4>
+            <p className="muted small">Order tests as you clerk, before you decide on a diagnosis. Results are simulated for this case.</p>
+            <div className="lab-btns">
+              {tests.map((t) => {
+                const done = labs.some((l) => l.test === t.id);
+                return (
+                  <button key={t.id} type="button" className="fchip" aria-pressed={done} disabled={!!labBusy || !!result} onClick={() => requestTest(t.id)}>
+                    {done ? "✓ " : "+ "}{t.label}
+                  </button>
+                );
+              })}
+            </div>
+            {labs.map((l) => (
+              <div key={l.test} className="lab-card">
+                <b>{l.label}</b>
+                <table>
+                  <thead><tr><th>Test</th><th>Result</th><th>Reference</th></tr></thead>
+                  <tbody>
+                    {l.parameters.map((p) => (
+                      <tr key={p.name} className={p.flag === "normal" ? "" : `flag-${p.flag}`}>
+                        <td>{p.name}</td>
+                        <td><b>{p.value}</b>{p.unit ? ` ${p.unit}` : ""}{p.flag === "high" ? " ▲" : p.flag === "low" ? " ▼" : p.flag === "abnormal" ? " ●" : ""}</td>
+                        <td>{p.reference ?? "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {l.note && <small className="muted">{l.note}</small>}
+              </div>
+            ))}
+            {labs.length > 0 && <p className="muted small">{labDisclaimer}</p>}
+          </div>
+        )}
 
         <div className="panel clerk">
           <h2>{tr(L, "clerking")}</h2>

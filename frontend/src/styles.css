@@ -491,3 +491,12 @@ h2.lp-label{font-family:var(--font);font-size:15px;font-weight:700;letter-spacin
 [data-theme=dark] .lp-try-out.red{color:#ffd2cd}
 @media(max-width:1000px){.lp-row.has-art{grid-template-columns:170px minmax(0,1fr)}.lp-art{display:none}}
 @media(max-width:860px){.lp-row.has-art{grid-template-columns:1fr}}
+
+/* student: the chat keeps a fixed, usable height; investigations sit beside it, never inside it */
+.consult{height:auto;min-height:0}
+.consult .chat{flex:none;height:clamp(320px,52vh,480px);min-height:0}
+.sim>.consult{grid-column:1;grid-row:1/span 2}
+.sim>.labs,.sim>.clerk{grid-column:2}
+.sim>.labs{margin:0}
+.clerk{position:static}
+@media(max-width:900px){.sim>.consult,.sim>.labs,.sim>.clerk{grid-column:1;grid-row:auto}.consult .chat{height:clamp(300px,55vh,460px);max-height:none}}
