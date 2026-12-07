@@ -101,12 +101,7 @@ export default function Patient({ language, user }: { language: Language; user: 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       if (!sessionId) {
-        tl.from(".pt-hero", { x: -50, opacity: 0, duration: 0.8 })
-          .from(".pt-hero .badge, .pt-hero h2, .pt-hero > p", { y: 24, opacity: 0, stagger: 0.1, duration: 0.6 }, "-=0.5")
-          .from(".pt-hero .assure li", { x: -24, opacity: 0, stagger: 0.12, duration: 0.5 }, "-=0.3")
-          .from(".pt-card", { x: 50, opacity: 0, duration: 0.8 }, 0.1)
-          .from(".pt-card .mini-steps li", { y: 16, opacity: 0, stagger: 0.1, duration: 0.45 }, "-=0.4");
-        gsap.to(".pt-hero .orb", { x: 30, y: -24, duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut", stagger: 0.8 });
+        // no entrance animation on the intro screen
       } else {
         tl.from(".chat-card", { y: 40, opacity: 0, duration: 0.7 })
           .from(".pt-side > *", { x: 40, opacity: 0, stagger: 0.12, duration: 0.6 }, 0.15)
