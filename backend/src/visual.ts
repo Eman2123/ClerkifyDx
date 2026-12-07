@@ -1,3 +1,4 @@
+import { oneOf, strs, text } from "./validate.js";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chatVision, parseJson } from "./llm.js";
@@ -53,12 +54,12 @@ Reference findings (hidden from learner): ${c.image.findings.join("; ")}`;
     temperature: 0.2,
     maxTokens: 700,
   });
-  const r = parseJson<Partial<ImageReading>>(raw);
+  const r = parseJson<Record<string, unknown>>(raw);
   return {
-    rating: r.rating ?? "partial",
-    correct: r.correct ?? [],
-    missed: r.missed ?? [],
-    teachingPoint: r.teachingPoint ?? "",
-    imageMismatch: !!r.imageMismatch,
+    rating: oneOf(r.rating, ["good", "partial", "needs_work"] as const, "partial"),
+    correct: strs(r.correct),
+    missed: strs(r.missed),
+    teachingPoint: text(r.teachingPoint),
+    imageMismatch: r.imageMismatch === true,
   };
 }

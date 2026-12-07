@@ -66,3 +66,11 @@ Obtain a security review, privacy/legal review, clinician-reviewed emergency pro
 - Write requests that carry the cookie must come from this site or an allowed CORS origin.
 - An audit log records registrations, logins, failures, lockouts, verifications, resets and doctor reviews (never passwords or tokens). Admins can read it at `/api/admin/audit`.
 - Not yet implemented: two-factor authentication, per-device session management, and automatic pruning of old audit and token rows.
+
+## AI safeguards (server-side, tested)
+
+- **Patient intake**: replies that contain a diagnosis or advice are blocked and replaced with a symptom question (`violatesIntakeRules`).
+- **Simulated patient**: replies that name the case diagnosis are retried once, then replaced by an in-character line; attempts to extract the script or break character are answered in character without a model call (`backend/src/guards.ts`).
+- **AI feedback and image reading**: model JSON is type-checked and enum values validated; bad output falls back to safe defaults (`backend/src/validate.ts`).
+- **Consent** states that a third-party AI provider processes the text.
+- Run the checks with `npm test -w backend`. Feedback is still an AI opinion and must be reviewed by a clinician-educator.
