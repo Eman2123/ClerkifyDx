@@ -9,7 +9,7 @@ import Doctor from "./pages/Doctor";
 import { MyConsultations } from "./pages/Consult";
 import { tr } from "./i18n";
 import Landing from "./pages/Landing";
-import { Privacy, Terms } from "./pages/Legal";
+import { Privacy, Terms, CookieNotice } from "./pages/Legal";
 import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, useTheme } from "./ui";
 
 type Tab = "landing" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
@@ -70,7 +70,8 @@ export default function App() {
   if (tab === "auth") {
     return (
       <ErrorBoundary resetKey={tab}>
-        <Auth onAuth={enter} onSkip={() => setTab("patient")} onBack={() => setTab("landing")} demo={demo} initialMode={authMode} token={authToken} key={authMode} theme={theme} onTheme={setTheme} />
+        <Auth onAuth={enter} onSkip={() => setTab("patient")} onBack={() => setTab("landing")} onLegal={(p) => { setTab(p); window.scrollTo(0, 0); }} demo={demo} initialMode={authMode} token={authToken} key={authMode} theme={theme} onTheme={setTheme} />
+        <CookieNotice onMore={() => { setTab("privacy"); window.scrollTo(0, 0); }} />
       </ErrorBoundary>
     );
   }
@@ -174,6 +175,7 @@ export default function App() {
           <span>Educational software. Not a medical device.</span>
         </div>
       </footer>}
+      <CookieNotice onMore={() => { setTab("privacy"); window.scrollTo(0, 0); }} />
     </div>
   );
 }

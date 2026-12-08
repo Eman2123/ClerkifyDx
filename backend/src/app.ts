@@ -59,6 +59,7 @@ app.get("/api/health", (_req, res) => {
 
 // ---------- Auth ----------
 app.post("/api/auth/register", authLimit, ah(async (req, res) => {
+  if (req.body?.acceptTerms !== true) return res.status(400).json({ error: "Please accept the Terms of use and Privacy policy" });
   const input = registerSchema.parse(req.body);
   const result = await register(input, ctxOf(req));
   if (!result) return res.status(409).json({ error: "An account with this email already exists" }); // only when email is not configured

@@ -17,11 +17,12 @@ const ROLES: { id: Exclude<Role, "admin">; label: string }[] = [
 export type AuthMode = "login" | "register" | "forgot" | "reset" | "verify" | "checkemail";
 const PW_HELP = "At least 10 characters, with letters and numbers";
 
-export default function Auth({ onAuth, onSkip, onBack, demo, initialMode = "login", token, theme, onTheme }: { theme: Theme; onTheme: (t: Theme) => void; onAuth: (u: User) => void; onSkip: () => void; onBack: () => void; demo?: boolean; initialMode?: AuthMode; token?: string }) {
+export default function Auth({ onAuth, onSkip, onBack, onLegal, demo, initialMode = "login", token, theme, onTheme }: { onLegal: (p: "privacy" | "terms") => void; theme: Theme; onTheme: (t: Theme) => void; onAuth: (u: User) => void; onSkip: () => void; onBack: () => void; demo?: boolean; initialMode?: AuthMode; token?: string }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [f, setF] = useState({ name: "", email: "", password: "", role: "student" as Exclude<Role, "admin"> });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [agree, setAgree] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [verifyState, setVerifyState] = useState<"working" | "ok" | "failed">("working");
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,7 @@ export default function Auth({ onAuth, onSkip, onBack, demo, initialMode = "logi
       if (mode === "login") {
         onAuth((await api.login(f.email, f.password)).user);
       } else if (mode === "register") {
-        const r = await api.register(f);
+        const r = await api.register({ ...f, acceptTerms: true });
         if (r.user) onAuth(r.user); else { setMode("checkemail"); setNotice(r.message ?? "Check your email to confirm your address."); }
       } else if (mode === "forgot") {
         const r = await api.forgotPassword(f.email);
@@ -141,16 +142,23 @@ export default function Auth({ onAuth, onSkip, onBack, demo, initialMode = "logi
                 <input type="password" required minLength={mode === "login" ? 1 : 10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete={mode === "login" ? "current-password" : "new-password"} />
               </label>
             )}
+            {mode === "register" && (
+              <label className="check agree">
+                <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                <span>I have read and accept the <button type="button" className="inline" onClick={() => onLegal("terms")}>Terms of use</button> and the <button type="button" className="inline" onClick={() => onLegal("privacy")}>Privacy policy</button>.</span>
+              </label>
+            )}
             {notice && <p className="notice" role="status">{notice}</p>}
             {error && <p className="error" role="alert">{error}</p>}
             {needsConfirm && <button type="button" className="secondary" disabled={busy || !f.email} onClick={resend}>Send the confirmation email again</button>}
-            <button className="big" disabled={busy}>{mode === "login" ? "Log in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Change password"}</button>
+            <button className="big" disabled={busy || (mode === "register" && !agree)}>{mode === "login" ? "Log in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Change password"}</button>
             <div style={{ marginTop: 6 }}>
               {mode === "login" && <button type="button" className="switch" onClick={() => go("forgot")}>Forgot your password?</button>}
               {mode === "login" && <button type="button" className="switch" onClick={() => go("register")}>New here? Sign up</button>}
               {mode === "register" && <button type="button" className="switch" onClick={() => go("login")}>Have an account? Log in</button>}
               {(mode === "forgot" || mode === "reset") && <button type="button" className="switch" onClick={() => go("login")}>Back to log in</button>}
             </div>
+            {mode === "login" && <p className="legal-line">By logging in you agree to our <button type="button" className="inline" onClick={() => onLegal("terms")}>Terms</button> and <button type="button" className="inline" onClick={() => onLegal("privacy")}>Privacy policy</button>.</p>}
           </>
         )}
 

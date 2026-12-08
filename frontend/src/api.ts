@@ -128,7 +128,7 @@ export const api = {
   sendConsultMessage: (id: string, body: string) =>
     post<{ messages: ChatMessageView[]; emergencyNotice?: string }>(`/consultations/${id}/messages`, { body }),
   cancelConsult: (id: string) => post<{ status: string }>(`/consultations/${id}/cancel`, {}),
-  register: (b: { email: string; password: string; name: string; role: Exclude<Role, "admin"> }) =>
+  register: (b: { email: string; password: string; name: string; role: Exclude<Role, "admin">; acceptTerms: true }) =>
     post<{ user?: User; pending?: boolean; message?: string }>("/auth/register", b),
   login: (email: string, password: string) => post<{ user: User }>("/auth/login", { email, password }),
   logout: () => post<{ ok: boolean }>("/auth/logout", {}),

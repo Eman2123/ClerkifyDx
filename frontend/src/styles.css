@@ -434,3 +434,13 @@ button.linklike:hover:not(:disabled),button.linklike:active{background:none;colo
 @media(max-width:960px){.footer-in{grid-template-columns:1fr 1fr}.f-brand{grid-column:1/-1}}
 @media(max-width:560px){.footer-in{grid-template-columns:1fr}}
 .legal{padding-bottom:72px}
+
+/* cookie notice, consent line, legal links */
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:300;max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;background:#0B1B3A;color:#E3ECFF;border-radius:10px;border-top:3px solid var(--cyan);box-shadow:0 18px 40px -12px rgba(2,12,40,.6)}
+.cookie p{margin:0;font-size:14px;flex:1;min-width:240px}.cookie div{display:flex;gap:8px}
+.cookie .secondary{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.cookie button:not(.secondary){background:var(--cyan);color:#06214D}
+.check.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500}.check.agree input{margin-top:4px;width:auto}
+button.inline{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+button.inline:hover:not(:disabled){background:none;transform:none;box-shadow:none}
+.legal-line{margin:10px 0 0;font-size:13px;color:var(--muted)}

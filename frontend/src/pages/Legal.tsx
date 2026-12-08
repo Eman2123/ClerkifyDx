@@ -44,6 +44,9 @@ export function Privacy({ user, onDeleted }: { user: User | null; onDeleted: () 
       <h2>Emergencies and medical advice</h2>
       <p>ClerkifyDx is not a medical device and does not diagnose or treat. The AI collects symptoms and passes them to a doctor. If you think you are having an emergency, go to the nearest hospital or call your local emergency number now.</p>
 
+      <h2>Cookies and local storage</h2>
+      <p>ClerkifyDx sets one essential cookie that keeps you signed in. It is secure, cannot be read by scripts on the page, and is removed when you log out or it expires. Your browser also stores your light or dark theme choice and whether you have seen the cookie notice. We use no advertising, tracking or analytics cookies.</p>
+
       <h2>Keeping it safe</h2>
       <p>Passwords are hashed, sessions use secure cookies, sign-in attempts are rate limited and connections are encrypted. No system is perfectly secure, so please use a strong password that you do not use elsewhere.</p>
 
@@ -69,6 +72,21 @@ export function Privacy({ user, onDeleted }: { user: User | null; onDeleted: () 
         </section>
       )}
     </article>
+  );
+}
+
+export function CookieNotice({ onMore }: { onMore: () => void }) {
+  const [show, setShow] = useState(() => { try { return !localStorage.getItem("cookie-notice"); } catch { return false; } });
+  if (!show) return null;
+  const close = () => { try { localStorage.setItem("cookie-notice", "1"); } catch { /* ignore */ } setShow(false); };
+  return (
+    <div className="cookie" role="region" aria-label="Cookie notice">
+      <p>ClerkifyDx uses one essential cookie to keep you signed in, and stores your theme choice in your browser. No advertising or tracking cookies.</p>
+      <div>
+        <button className="secondary" onClick={onMore}>Read more</button>
+        <button onClick={close}>Got it</button>
+      </div>
+    </div>
   );
 }
 
