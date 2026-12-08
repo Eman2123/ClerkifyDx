@@ -412,3 +412,15 @@ input,textarea,select{border-radius:5px}
 .sim>.labs{margin:0}
 .clerk{position:static}
 @media(max-width:900px){.sim>.consult,.sim>.labs,.sim>.clerk{grid-column:1;grid-row:auto}.consult .chat{height:clamp(300px,55vh,460px);max-height:none}}
+
+/* legal pages and footer links */
+.legal{max-width:760px;margin:0 auto;padding:12px 4px 40px}
+.legal h1{font-family:var(--font-brand);font-size:clamp(1.6rem,3vw,2.2rem)}
+.legal h2{font-size:1.15rem;margin:1.6em 0 .4em}
+.legal ul{padding-left:1.2em}.legal li{margin:.35em 0}
+.legal a{color:var(--brand);text-decoration:underline}
+.legal-del{margin-top:32px;padding:18px;border:1.5px solid var(--danger);border-radius:var(--r);background:var(--danger-bg)}
+.legal-del h2{margin-top:0}
+button.danger{background:var(--danger);color:#fff}
+button.linklike{background:none;color:inherit;padding:0 6px;text-decoration:underline;font-size:inherit;font-weight:500}
+button.linklike:hover:not(:disabled),button.linklike:active{background:none;color:var(--brand);transform:none;box-shadow:none}

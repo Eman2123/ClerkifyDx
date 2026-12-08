@@ -42818,11 +42818,11 @@ var config = {
   // Public demo: seeds shared demo accounts at startup and shows "Try demo" buttons. Never enable with real users.
   demoSeed: process.env.ALLOW_DEMO_SEED === "true",
   // Public URL of the web app, used for links in emails (e.g. https://clerkifydx.vercel.app). No trailing slash.
-  appUrl: (process.env.APP_URL ?? "http://localhost:5173").replace(/\/$/, ""),
+  appUrl: (process.env.APP_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:5173")).replace(/\/$/, ""),
   email: {
     // Transactional email through Resend (https://resend.com). Without an API key, email verification and password reset are disabled.
     apiKey: process.env.RESEND_API_KEY ?? "",
-    from: process.env.EMAIL_FROM ?? "ClerkifyDx <onboarding@resend.dev>",
+    from: process.env.EMAIL_FROM?.trim() || process.env.RESEND_FROM_EMAIL?.trim() || "ClerkifyDx <onboarding@resend.dev>",
     apiUrl: process.env.RESEND_API_URL ?? "https://api.resend.com/emails"
   },
   // Session cookie. Use COOKIE_SAMESITE=none only if the API is on a different site than the web app.
@@ -42832,19 +42832,26 @@ var config = {
   isProd: process.env.NODE_ENV === "production",
   // OpenAI-compatible chat completions endpoint. Set MODEL_API_BASE_URL / MODEL_NAME / MODEL_API_KEY in the environment.
   ai: {
-    baseUrl: (process.env.MODEL_API_BASE_URL?.trim() || "https://api.meta.ai/v1").replace(/\/$/, ""),
+    baseUrl: (process.env.MODEL_API_BASE_URL?.trim() ?? "").replace(/\/$/, ""),
     apiKey: process.env.MODEL_API_KEY ?? "",
     // Choose a mode/model that does not train on prompts: patient data may pass through here.
-    model: process.env.MODEL_NAME?.trim() || "muse-spark-1.3",
+    model: process.env.MODEL_NAME?.trim() ?? "",
     // Optional: minimal | low | medium | high | xhigh | max. Unset = model default.
     reasoningEffort: process.env.MODEL_REASONING_EFFORT?.trim() ?? "",
-    mock: process.env.MOCK_LLM === "true" || !process.env.MODEL_API_KEY
+    mock: process.env.MOCK_LLM === "true" || !process.env.MODEL_API_KEY || !process.env.MODEL_API_BASE_URL?.trim() || !process.env.MODEL_NAME?.trim()
   }
 };
 if (config.isProd && config.jwtSecret === "dev-only-secret-change-me") {
   throw new Error("Set JWT_SECRET in production");
 }
-var emailEnabled = !!config.email.apiKey;
+var sandboxSender = /@resend\.dev/i.test(config.email.from);
+var emailEnabled = !!config.email.apiKey && !sandboxSender;
+if (config.isProd) {
+  if (config.email.apiKey && sandboxSender) console.warn("Email is OFF: EMAIL_FROM still uses the Resend sandbox sender. Verify a domain in Resend and set EMAIL_FROM.");
+  if (!config.email.apiKey) console.warn("Email is OFF: RESEND_API_KEY is not set, so accounts activate without email verification.");
+  if (config.demoSeed) console.warn("ALLOW_DEMO_SEED is on: shared demo accounts exist. Turn it off before real users sign up.");
+  if (config.ai.mock) console.warn("AI is in mock mode: set MODEL_API_BASE_URL, MODEL_NAME and MODEL_API_KEY.");
+}
 
 // src/cases.ts
 var cases = [
@@ -45744,6 +45751,18 @@ async function login(email, pw, ctx = {}) {
   await audit("login", row.id, ctx);
   return { ok: true, user: toUser(row), tokenVersion: row.token_version };
 }
+async function deleteAccount(userId, pw, ctx = {}) {
+  const row = await queryOne("SELECT * FROM users WHERE id = $1", [userId]);
+  if (!row || row.role === "admin") return "not_allowed";
+  if (!await bcryptjs_default.compare(pw, row.password_hash)) {
+    await audit("account_delete_failed", userId, ctx);
+    return "bad_password";
+  }
+  await exec("DELETE FROM triage_sessions WHERE user_id = $1", [userId]);
+  await exec("DELETE FROM users WHERE id = $1", [userId]);
+  await audit("account_deleted", userId, ctx);
+  return "ok";
+}
 async function logoutEverywhere(userId, ctx = {}) {
   await exec("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId]);
   await audit("logout", userId, ctx);
@@ -45989,7 +46008,7 @@ var publicCase = (c) => ({
 });
 var caseTitle = (id) => cases.find((c) => c.id === id);
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed });
+  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed, email: emailEnabled });
 });
 app.post("/api/auth/register", authLimit, ah(async (req, res) => {
   const input = registerSchema.parse(req.body);
@@ -46011,6 +46030,14 @@ app.post("/api/auth/login", authLimit, ah(async (req, res) => {
   }
   setSession(res, r.user.id, r.tokenVersion);
   res.json({ user: r.user });
+}));
+app.delete("/api/me", authLimit, requireAuth(), ah(async (req, res) => {
+  const { password: password2 } = external_exports.object({ password: external_exports.string().min(1).max(200) }).parse(req.body);
+  const r = await deleteAccount(req.user.id, password2, ctxOf(req));
+  if (r === "not_allowed") return res.status(403).json({ error: "This account type cannot be deleted here. Contact an administrator." });
+  if (r === "bad_password") return res.status(401).json({ error: "Password is incorrect" });
+  clearSession(res);
+  res.json({ ok: true });
 }));
 app.post("/api/auth/logout", optionalAuth, ah(async (req, res) => {
   if (req.user) await logoutEverywhere(req.user.id, ctxOf(req));

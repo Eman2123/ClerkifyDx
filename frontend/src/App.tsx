@@ -9,9 +9,10 @@ import Doctor from "./pages/Doctor";
 import { MyConsultations } from "./pages/Consult";
 import { tr } from "./i18n";
 import Landing from "./pages/Landing";
+import { Privacy, Terms } from "./pages/Legal";
 import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, useTheme } from "./ui";
 
-type Tab = "landing" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth";
+type Tab = "landing" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -93,7 +94,7 @@ export default function App() {
         </div>
         <ThemeToggle theme={theme} onChange={setTheme} />
         {user ? (
-          <UserMenu user={user} onLogout={logout} />
+          <UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} />
         ) : (
           <div className="row">
             <button className="secondary" onClick={() => goAuth("login")}>Log in</button>
@@ -114,9 +115,11 @@ export default function App() {
           {tab === "consults" && user?.role === "patient" && <MyConsultations />}
           {tab === "doctor" && user?.role === "doctor" && <Doctor user={user} />}
           {tab === "admin" && user?.role === "admin" && <Admin />}
+          {tab === "privacy" && <Privacy user={user} onDeleted={() => { setUser(null); setTab("landing"); }} />}
+          {tab === "terms" && <Terms />}
         </ErrorBoundary>
       </main>
-      {tab === "landing" && <footer className="footer">
+      {(tab === "landing" || tab === "privacy" || tab === "terms") && <footer className="footer">
         <div className="footer-in">
           <div className="f-brand">
             <span className="logo-static"><Logo /><Wordmark /></span>
@@ -145,7 +148,7 @@ export default function App() {
         <p className="f-note">{tr(language, "footer")}</p>
         <div className="f-bottom">
           <span>© {new Date().getFullYear()} ClerkifyDx</span>
-          <span>Prototype · Not a medical device</span>
+          <span><button className="linklike" onClick={() => setTab("privacy")}>Privacy</button> <button className="linklike" onClick={() => setTab("terms")}>Terms</button> Prototype, not a medical device</span>
         </div>
       </footer>}
     </div>

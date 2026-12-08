@@ -254,6 +254,17 @@ export async function login(email: string, pw: string, ctx: AuditCtx = {}): Prom
 }
 
 /** Ends this and every other session for the user. */
+/** Permanently deletes the signed-in user's account and everything linked to it. Needs the current password. */
+export async function deleteAccount(userId: string, pw: string, ctx: AuditCtx = {}): Promise<"ok" | "bad_password" | "not_allowed"> {
+  const row = await queryOne<UserRow>("SELECT * FROM users WHERE id = $1", [userId]);
+  if (!row || row.role === "admin") return "not_allowed";
+  if (!(await bcrypt.compare(pw, row.password_hash))) { await audit("account_delete_failed", userId, ctx); return "bad_password"; }
+  await exec("DELETE FROM triage_sessions WHERE user_id = $1", [userId]); // intake rows are only set to NULL by the foreign key, so remove them explicitly
+  await exec("DELETE FROM users WHERE id = $1", [userId]);
+  await audit("account_deleted", userId, ctx);
+  return "ok";
+}
+
 export async function logoutEverywhere(userId: string, ctx: AuditCtx = {}) {
   await exec("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId]);
   await audit("logout", userId, ctx);

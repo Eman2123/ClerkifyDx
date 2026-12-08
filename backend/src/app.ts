@@ -4,14 +4,14 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
-import { config } from "./config.js";
+import { config, emailEnabled } from "./config.js";
 import { cases, departments } from "./cases.js";
 import { sims, triages } from "./store.js";
 import { patientReply, reviewClerking } from "./simulation.js";
 import { buildRecord, triageReply } from "./triage.js";
 import { AI_DISCLAIMER, EMERGENCY_MESSAGE, detectEmergency } from "./safety.js";
 import {
-  audit, clearSession, ctxOf, emailSchema, login, loginSchema, logoutEverywhere, optionalAuth, originGuard, recentAudit, register, registerSchema,
+  audit, clearSession, ctxOf, deleteAccount, emailSchema, login, loginSchema, logoutEverywhere, optionalAuth, originGuard, recentAudit, register, registerSchema,
   requestPasswordReset, requireAuth, resendVerification, resetPassword, resetSchema, seedAdmin, setSession, tokenSchema, verifyEmail,
 } from "./auth.js";
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
@@ -54,7 +54,7 @@ const publicCase = (c: (typeof cases)[number]) => ({
 const caseTitle = (id: string) => cases.find((c) => c.id === id);
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed });
+  res.json({ ok: true, mockLlm: config.ai.mock, demo: config.demoSeed, email: emailEnabled });
 });
 
 // ---------- Auth ----------
@@ -80,6 +80,15 @@ app.post("/api/auth/login", authLimit, ah(async (req, res) => {
   }
   setSession(res, r.user.id, r.tokenVersion);
   res.json({ user: r.user });
+}));
+
+app.delete("/api/me", authLimit, requireAuth(), ah(async (req, res) => {
+  const { password } = z.object({ password: z.string().min(1).max(200) }).parse(req.body);
+  const r = await deleteAccount(req.user!.id, password, ctxOf(req));
+  if (r === "not_allowed") return res.status(403).json({ error: "This account type cannot be deleted here. Contact an administrator." });
+  if (r === "bad_password") return res.status(401).json({ error: "Password is incorrect" });
+  clearSession(res);
+  res.json({ ok: true });
 }));
 
 app.post("/api/auth/logout", optionalAuth, ah(async (req, res) => {
