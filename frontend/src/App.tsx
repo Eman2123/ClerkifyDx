@@ -76,7 +76,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-surface={tab === "admin" ? "console" : undefined}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="header">
         <button className="logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
@@ -106,7 +106,7 @@ export default function App() {
       {user?.role === "doctor" && !user.verified && (
         <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>
       )}
-      <main id="main" tabIndex={-1} className={tab === "landing" ? "wide" : ""}>
+      <main id="main" tabIndex={-1} className={tab === "landing" || tab === "admin" ? "wide" : ""}>
         <ErrorBoundary resetKey={tab}>
           {tab === "landing" && <Landing demo={demo} onAuth={enter} onPatient={() => setTab("patient")} onSignup={() => goAuth("register")} />}
           {tab === "student" && isLearner && <Student language={language} />}
