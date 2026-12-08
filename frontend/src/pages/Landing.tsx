@@ -174,7 +174,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
         <div className="lp-in lp-hero-grid">
           <div className="lp-hero-copy">
             <p className="lp-pill" data-r>Clerking practice in English and Nigerian Pidgin</p>
-            <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Practise the history before the patient is real.</h1>
+            <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Practise the history <em>before the patient is real.</em></h1>
             <p className="lp-lead" data-r style={{ "--d": 2 } as React.CSSProperties}>
               ClerkifyDx is a simulated ward. Take a history from an AI patient, order tests, and see exactly what you missed.
               Patients can describe symptoms in English or Nigerian Pidgin, and a verified doctor reads the summary.
@@ -197,9 +197,6 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
           </div>
 
           <div className="lp-stage" data-r="scale">
-            <div className="lp-float f1" aria-hidden="true"><i className="d red" />Red flag caught first</div>
-            <div className="lp-float f2" aria-hidden="true"><i className="d" />Hb 9.6 g/dL, low</div>
-            <div className="lp-float f3" aria-hidden="true"><i className="d ok" />Doctor accepted</div>
             <div className="lp-win" aria-label="Try asking the patient's mother">
               <div className="lp-win-h">
                 <span className="av"><Logo /></span>
