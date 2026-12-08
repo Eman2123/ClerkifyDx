@@ -27,7 +27,7 @@ Record at 1080p. Use the live demo link, logged in with the "Try demo" buttons. 
 - "Nothing says a doctor reviewed a case before they actually did."
 
 **2:45 - 3:00 | Impact and what's next**
-"Today this is a prototype: 11 text cases, English and Pidgin, 4 roles. Next: real-time chat for accepted consultations, a clinically reviewed case library, voice intake in local languages. The code is open source at github.com/Eman2123/ClerkifyDx. Thank you."
+"Today: 11 text cases, English and Pidgin, 4 roles. Next: real-time chat for accepted consultations, a clinically reviewed case library, voice intake in local languages. The code is open source at github.com/Eman2123/ClerkifyDx. Thank you."
 
 ## Checklist before recording
 - [ ] Live backend is warm (open the URL once; free tiers sleep).

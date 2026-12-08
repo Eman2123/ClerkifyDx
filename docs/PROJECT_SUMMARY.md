@@ -29,6 +29,6 @@ Replace [brackets]. Keep claims honest: reviewers will check the live demo and t
 
 **What's next:** Upgrade the consultation chat (currently polling) to WebSockets and video; clinically reviewed case library and red-flag rules; voice intake; more languages; appointment scheduling.
 
-**Limitations (be upfront):** Prototype, not a medical device, not clinically validated. Cases are not yet reviewed by a clinical panel. Pidgin quality is not evaluated with native-speaker clinicians. Doctor verification is a manual admin check.
+**Limitations (be upfront):** Educational software, not a medical device, not clinically validated. Cases are not yet reviewed by a clinical panel. Pidgin quality is not evaluated with native-speaker clinicians. Doctor verification is a manual admin check.
 
 **Links:** Repo: https://github.com/Eman2123/ClerkifyDx (MIT) | Live demo: [Vercel URL] | Video: [URL]

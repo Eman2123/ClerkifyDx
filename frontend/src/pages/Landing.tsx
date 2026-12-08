@@ -102,7 +102,7 @@ const FAQ = [
   { q: "Does the AI diagnose patients?", a: "No. In patient intake the AI only collects symptoms and hands them to a doctor, and any reply that names a cause or gives advice is blocked. The simulation is for education only." },
   { q: "Who can see my symptom summary?", a: "Only a verified doctor, and only after they accept your consultation request." },
   { q: "What happens in an emergency?", a: "Red-flag rules run first and return emergency guidance immediately. Online consultation is blocked for those cases." },
-  { q: "Is this a medical device?", a: "No. ClerkifyDx is a prototype and is not clinically validated. In an emergency, go to the nearest hospital." },
+  { q: "Is this a medical device?", a: "No. ClerkifyDx is educational software and does not diagnose or treat. Its emergency rules are a safety net, not a replacement for care. In an emergency, go to the nearest hospital." },
 ];
 
 const DEMOS = [
@@ -173,7 +173,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
         <svg className="lp-ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h250l20-8 16 8h60l14 6 18-56 24 96 20-46h40l16-8 16 8h160l14 6 18-56 24 96 20-46h40l16-8 16 8h110" /></svg>
         <div className="lp-in lp-hero-grid">
           <div className="lp-hero-copy">
-            <p className="lp-pill" data-r>For medical students, patients and doctors</p>
+            <p className="lp-pill" data-r>Clerking practice in English and Nigerian Pidgin</p>
             <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Practise the history before the patient is real.</h1>
             <p className="lp-lead" data-r style={{ "--d": 2 } as React.CSSProperties}>
               ClerkifyDx is a simulated ward. Take a history from an AI patient, order tests, and see exactly what you missed.
@@ -188,6 +188,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
               <button className="big lp-ghost" onClick={onPatient}>Describe my symptoms</button>
             </div>
             {error && <p className="lp-err">{error}</p>}
+            <p className="lp-cue" data-r style={{ "--d": 3 } as React.CSSProperties}><a href="#for">See who it is built for</a></p>
             <div className="lp-stats" data-r style={{ "--d": 4 } as React.CSSProperties}>
               <div><b><Count to={13} /></b><span>clinical cases</span></div>
               <div><b><Count to={6} /></b><span>investigations</span></div>
@@ -248,7 +249,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
               {demo && <button className="secondary" disabled={busy} onClick={() => tryDemo(DEMOS[o.demo].email)}>{DEMOS[o.demo].label.replace("Try as", "Open the")} view</button>}
             </div>
           </div>
-          <p className="lp-note" data-r>ClerkifyDx is a prototype. It has not yet been piloted or clinically validated at any institution.</p>
+          <p className="lp-note" data-r>Cases and emergency rules should be reviewed by your clinical lead before formal teaching use.</p>
         </div>
       </section>
 
@@ -356,7 +357,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
             {demo ? DEMOS.map((d, i) => <button key={d.email} className={"big " + (i === 0 ? "lp-primary" : "lp-ghost")} disabled={busy} onClick={() => tryDemo(d.email)}>{d.label}</button>)
                   : <button className="big lp-primary" onClick={onSignup}>Create an account</button>}
           </div>
-          <small>Prototype. Not a medical device and not clinically validated.</small>
+          <small>Educational software. Not a medical device, and it does not replace a doctor.</small>
         </div>
       </section>
     </div>

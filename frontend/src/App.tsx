@@ -120,20 +120,36 @@ export default function App() {
         </ErrorBoundary>
       </main>
       {(tab === "landing" || tab === "privacy" || tab === "terms") && <footer className="footer">
+        {!user && (
+          <div className="f-cta">
+            <div><h3>Ready for your next history?</h3><p>Practise on an AI patient, or describe your symptoms for a doctor.</p></div>
+            <div className="f-cta-btns">
+              <button className="big lp-primary" onClick={() => goAuth("register")}>Create an account</button>
+              <button className="big lp-ghost" onClick={() => setTab("patient")}>Describe my symptoms</button>
+            </div>
+          </div>
+        )}
         <div className="footer-in">
           <div className="f-brand">
             <span className="logo-static"><Logo /><Wordmark /></span>
-            <p>AI-assisted clerking practice for medical students and structured intake for patients.</p>
+            <p>Clerking practice for medical students, and a clear symptom summary for the doctor who sees the patient.</p>
+            <p className="f-lang">English and Nigerian Pidgin</p>
           </div>
           <div>
             <h4>Product</h4>
             <ul>
-              {!user && <li><button onClick={() => setTab("landing")}>Home</button></li>}
+              {!user && <li><button onClick={() => { setTab("landing"); window.scrollTo(0, 0); }}>Home</button></li>}
               {isLearner && <li><button onClick={() => setTab("student")}>{tr(language, "nav_sim")}</button></li>}
               {(!user || user.role === "patient" || isLearner) && <li><button onClick={() => setTab("patient")}>{tr(language, "nav_intake")}</button></li>}
               {user?.role === "patient" && <li><button onClick={() => setTab("consults")}>{tr(language, "nav_consults")}</button></li>}
               {!user && <li><button onClick={() => goAuth("login")}>Log in</button></li>}
               {!user && <li><button onClick={() => goAuth("register")}>Sign up</button></li>}
+            </ul>
+          </div>
+          <div>
+            <h4>Built for</h4>
+            <ul>
+              <li>Medical schools</li><li>Teaching hospitals</li><li>Clinics and primary care</li><li>Individual learners</li>
             </ul>
           </div>
           <div>
@@ -144,11 +160,18 @@ export default function App() {
               <li>Your summary is shared only with your consent</li>
             </ul>
           </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><button onClick={() => { setTab("privacy"); window.scrollTo(0, 0); }}>Privacy policy</button></li>
+              <li><button onClick={() => { setTab("terms"); window.scrollTo(0, 0); }}>Terms of use</button></li>
+            </ul>
+          </div>
         </div>
         <p className="f-note">{tr(language, "footer")}</p>
         <div className="f-bottom">
           <span>© {new Date().getFullYear()} ClerkifyDx</span>
-          <span><button className="linklike" onClick={() => setTab("privacy")}>Privacy</button> <button className="linklike" onClick={() => setTab("terms")}>Terms</button> Prototype, not a medical device</span>
+          <span>Educational software. Not a medical device.</span>
         </div>
       </footer>}
     </div>

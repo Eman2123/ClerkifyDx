@@ -2,9 +2,9 @@
 
 **AI-assisted clinical-skills training for medical students and structured patient intake for clinicians.**
 
-ClerkifyDx is a bilingual clinical-learning and patient-intake prototype built for the Nigerian healthcare context. It combines an AI-driven simulated patient, structured clerking feedback, visual case practice, and a safety-first patient intake workflow in English and Nigerian Pidgin.
+ClerkifyDx is a bilingual clinical-learning and patient-intake platform built for the Nigerian healthcare context. It combines an AI-driven simulated patient, structured clerking feedback, visual case practice, and a safety-first patient intake workflow in English and Nigerian Pidgin.
 
-> **Project status:** Prototype built for the Nigerian healthcare context.
+> **Project status:** Live, built for the Nigerian healthcare context. Educational software, not a medical device.
 >
 > **Important safety notice:** ClerkifyDx is not a medical device and has not been clinically validated. It does not diagnose, prescribe, or replace a qualified healthcare professional. Patient-facing AI output is a preliminary summary for clinician review only. Do not submit real patient information to the public demo.
 
@@ -344,7 +344,7 @@ Safety is a core design constraint, especially in the patient-facing workflow.
 - Configured red-flag checks run in backend application code before an AI call.
 - Emergency guidance does not depend on the LLM, model response, or network availability.
 - Emergency intakes are not treated as routine online consultations.
-- The red-flag rules are a prototype and have not been clinically validated.
+- The red-flag rules are a keyword list and have not been clinically validated. Have a clinician review them before formal use.
 
 ### 8.2 No AI diagnosis
 
@@ -635,7 +635,7 @@ When `ALLOW_DEMO_SEED=true`, shared demo accounts are seeded and the interface c
 
 ## 17. Current limitations
 
-ClerkifyDx is a prototype. The following limitations are important when evaluating or extending it:
+The following limitations are important when evaluating or extending ClerkifyDx:
 
 - **No clinical validation:** the application, case library, and red-flag rules have not yet been reviewed and validated by a clinical panel.
 - **Model reliability:** simulated-patient behavior, intake prompts, and feedback may be inaccurate or incomplete.
@@ -646,7 +646,7 @@ ClerkifyDx is a prototype. The following limitations are important when evaluati
 - **Manual doctor verification:** the administrator checks a self-reported MDCN number; there is no automated registry lookup.
 - **Pidgin evaluation:** Nigerian Pidgin support is prompt-based and has not been evaluated with native-speaker clinicians.
 - **Database migrations:** tables are created at startup using `CREATE TABLE IF NOT EXISTS`; a formal migration tool is not yet configured. Future schema changes may require manual SQL or adoption of a migration library.
-- **Prototype data handling:** the public demo is not intended for real patient information or production clinical records.
+- **Demo data handling:** the public demo is not intended for real patient information or production clinical records.
 
 ## 18. Roadmap
 

@@ -179,3 +179,10 @@
 @media(max-width:900px){.lp-cards{grid-template-columns:1fr}.lp-float.f2{right:0}.lp-hero-grid{grid-template-columns:1fr}.lp-win{padding:14px}.lp-log{height:220px}}
 @media(prefers-reduced-motion:reduce){.lp-ecg path{animation:none;stroke-dashoffset:0}.lp-float{animation:none}}
 [data-theme=dark] .lp-lang{background:var(--card)}[data-theme=dark] .lp-lang-t button{background:var(--card)}[data-theme=dark] .lp-lang-t button.on{background:var(--b)}
+
+/* hero polish */
+.lp-hero{min-height:min(86vh,760px);display:flex;align-items:center}
+.lp-hero .lp-in{width:100%}
+.lp-cue{margin:18px 0 0}.lp-cue a{color:#D6E5FF;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:4px}.lp-cue a:hover{color:var(--cy)}
+.lp-stage::before{content:"";position:absolute;inset:34px -2px -4px 38px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);z-index:0}
+.lp-win{position:relative;z-index:1}

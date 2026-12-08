@@ -1,6 +1,6 @@
 # Security and privacy notes
 
-ClerkifyDx is a prototype for clinical-skills education and structured patient intake. It is not a medical device, has not been clinically validated, and must not be used as a substitute for professional medical care.
+ClerkifyDx is software for clinical-skills education and structured patient intake. It is not a medical device, has not been clinically validated, and must not be used as a substitute for professional medical care.
 
 ## Authentication and authorization
 
@@ -33,7 +33,7 @@ These controls reduce common application risks but do not constitute a formal se
 - Consultation summaries are exposed to the doctor through the consultation workflow; the patient must explicitly choose to share the summary when requesting a consultation.
 - AI feedback is a learning aid, not an assessment of clinical competence.
 
-The current emergency patterns are a prototype keyword list. They can miss emergencies, produce false positives, and do not replace clinician-reviewed triage protocols. Do not rely on this prototype to make real-world clinical decisions.
+The current emergency patterns are a keyword list. They can miss emergencies, produce false positives, and do not replace clinician-reviewed triage protocols. Do not rely on this prototype to make real-world clinical decisions.
 
 ## Model and data handling
 

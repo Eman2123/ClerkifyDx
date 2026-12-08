@@ -20,7 +20,7 @@ export function Privacy({ user, onDeleted }: { user: User | null; onDeleted: () 
   return (
     <article className="legal">
       <h1>Privacy policy</h1>
-      <p className="muted">Last updated 8 December 2026. ClerkifyDx is a prototype. Please read this before you use it.</p>
+      <p className="muted">Last updated 8 December 2026. Please read this before you use ClerkifyDx.</p>
 
       <h2>What we collect</h2>
       <ul>
@@ -79,7 +79,7 @@ export function Terms() {
       <p className="muted">Last updated 8 December 2026.</p>
 
       <h2>What ClerkifyDx is</h2>
-      <p>ClerkifyDx is an educational prototype. It lets medical students practise taking a history from a simulated patient, and lets patients organise their symptoms for a doctor to read. It is not a medical device, and it has not been clinically validated.</p>
+      <p>ClerkifyDx is educational software. It lets medical students practise taking a history from a simulated patient, and lets patients organise their symptoms for a doctor to read. It is not a medical device and does not replace a doctor.</p>
 
       <h2>Not medical advice</h2>
       <p>Nothing on ClerkifyDx is a diagnosis, treatment or medical advice. Simulated patients, test results and AI feedback are for learning only and may contain errors. In an emergency, go to the nearest hospital.</p>
