@@ -173,11 +173,11 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
         <svg className="lp-ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h250l20-8 16 8h60l14 6 18-56 24 96 20-46h40l16-8 16 8h160l14 6 18-56 24 96 20-46h40l16-8 16 8h110" /></svg>
         <div className="lp-in lp-hero-grid">
           <div className="lp-hero-copy">
-            <p className="lp-pill" data-r>Clerking practice in English and Nigerian Pidgin</p>
-            <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Practise the history before the patient is real.</h1>
+            <p className="lp-pill" data-r>One digital hospital for care, practice and learning</p>
+            <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Nigeria’s First Digital Teaching Hospital.</h1>
             <p className="lp-lead" data-r style={{ "--d": 2 } as React.CSSProperties}>
-              ClerkifyDx is a simulated ward. Take a history from an AI patient, order tests, and see exactly what you missed.
-              Patients can describe symptoms in English or Nigerian Pidgin, and a verified doctor reads the summary.
+              ClerkifyDx brings patient care, doctors and medical students together in one digital healthcare and learning environment.
+              Patients describe symptoms in English or Nigerian Pidgin, doctors review and decide, and students practise clerking on simulated cases.
             </p>
             <div className="lp-cta" data-r style={{ "--d": 3 } as React.CSSProperties}>
               {demo ? (
