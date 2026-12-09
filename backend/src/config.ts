@@ -46,5 +46,6 @@ if (config.isProd) {
   if (config.email.apiKey && sandboxSender) console.warn("Email is OFF: EMAIL_FROM still uses the Resend sandbox sender. Verify a domain in Resend and set EMAIL_FROM.");
   if (!config.email.apiKey) console.warn("Email is OFF: RESEND_API_KEY is not set, so accounts activate without email verification.");
   if (config.demoSeed) console.warn("ALLOW_DEMO_SEED is on: shared demo accounts exist. Turn it off before real users sign up.");
+  if (config.adminPassword && config.adminPassword.length < 12) console.warn("ADMIN_PASSWORD is shorter than 12 characters. Use a long unique password for the admin account.");
   if (config.ai.mock) console.warn("AI is in mock mode: set MODEL_API_BASE_URL, MODEL_NAME and MODEL_API_KEY.");
 }

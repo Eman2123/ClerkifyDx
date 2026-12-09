@@ -1,4 +1,4 @@
-import { queryOne } from "./db.js";
+import { exec, query, queryOne } from "./db.js";
 import { register } from "./auth.js";
 import { profiles } from "./professional.js";
 
@@ -23,4 +23,13 @@ export async function seedDemo(log: (m: string) => void = () => {}): Promise<voi
     await profiles.review(doc.id, true);
     log("demo doctor marked verified");
   }
+}
+
+/** Removes the public demo accounts (known password) and everything attached to them. Used when demo mode is off in production. */
+export async function removeDemo(log: (m: string) => void = () => {}): Promise<void> {
+  const ids = (await query<{ id: string }>("SELECT id FROM users WHERE email = ANY($1) AND role <> 'admin'", [demoAccounts.map((a) => a.email)])).map((r) => r.id);
+  if (!ids.length) return;
+  await exec("DELETE FROM triage_sessions WHERE user_id = ANY($1)", [ids]);
+  await exec("DELETE FROM users WHERE id = ANY($1)", [ids]);
+  log(`removed ${ids.length} demo account(s)`);
 }

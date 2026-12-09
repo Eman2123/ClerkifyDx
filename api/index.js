@@ -42850,6 +42850,7 @@ if (config.isProd) {
   if (config.email.apiKey && sandboxSender) console.warn("Email is OFF: EMAIL_FROM still uses the Resend sandbox sender. Verify a domain in Resend and set EMAIL_FROM.");
   if (!config.email.apiKey) console.warn("Email is OFF: RESEND_API_KEY is not set, so accounts activate without email verification.");
   if (config.demoSeed) console.warn("ALLOW_DEMO_SEED is on: shared demo accounts exist. Turn it off before real users sign up.");
+  if (config.adminPassword && config.adminPassword.length < 12) console.warn("ADMIN_PASSWORD is shorter than 12 characters. Use a long unique password for the admin account.");
   if (config.ai.mock) console.warn("AI is in mock mode: set MODEL_API_BASE_URL, MODEL_NAME and MODEL_API_KEY.");
 }
 
@@ -43329,6 +43330,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_log(created_at DESC);
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  hits INTEGER NOT NULL,
+  reset_at BIGINT NOT NULL
+);
 `;
 async function initDb() {
   await pool.query(SCHEMA);
@@ -45983,6 +45989,45 @@ async function seedDemo(log = () => {
     log("demo doctor marked verified");
   }
 }
+async function removeDemo(log = () => {
+}) {
+  const ids = (await query("SELECT id FROM users WHERE email = ANY($1) AND role <> 'admin'", [demoAccounts.map((a) => a.email)])).map((r) => r.id);
+  if (!ids.length) return;
+  await exec("DELETE FROM triage_sessions WHERE user_id = ANY($1)", [ids]);
+  await exec("DELETE FROM users WHERE id = ANY($1)", [ids]);
+  log(`removed ${ids.length} demo account(s)`);
+}
+
+// src/ratestore.ts
+var PgStore = class {
+  constructor(ns) {
+    this.ns = ns;
+  }
+  windowMs = 6e4;
+  init(options) {
+    this.windowMs = options.windowMs;
+  }
+  async increment(key) {
+    const now = Date.now();
+    const row = await queryOne(
+      `INSERT INTO rate_limits (key, hits, reset_at) VALUES ($1, 1, $2)
+       ON CONFLICT (key) DO UPDATE SET
+         hits = CASE WHEN rate_limits.reset_at <= $3 THEN 1 ELSE rate_limits.hits + 1 END,
+         reset_at = CASE WHEN rate_limits.reset_at <= $3 THEN $2 ELSE rate_limits.reset_at END
+       RETURNING hits, reset_at`,
+      [this.ns + key, now + this.windowMs, now]
+    );
+    if (Math.random() < 0.01) exec("DELETE FROM rate_limits WHERE reset_at < $1", [now]).catch(() => {
+    });
+    return { totalHits: Number(row?.hits ?? 1), resetTime: new Date(Number(row?.reset_at ?? now + this.windowMs)) };
+  }
+  async decrement(key) {
+    await exec("UPDATE rate_limits SET hits = GREATEST(hits - 1, 0) WHERE key = $1", [this.ns + key]);
+  }
+  async resetKey(key) {
+    await exec("DELETE FROM rate_limits WHERE key = $1", [this.ns + key]);
+  }
+};
 
 // src/app.ts
 var app = (0, import_express.default)();
@@ -45991,10 +46036,10 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use((0, import_cors.default)({ origin: config.corsOrigins, credentials: true }));
 app.use(import_express.default.json({ limit: "100kb" }));
 app.use("/api", originGuard);
-var authLimit = rate_limit_default({ windowMs: 15 * 6e4, limit: 30, standardHeaders: true, legacyHeaders: false });
-var emailLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 10, standardHeaders: true, legacyHeaders: false });
-var aiLimit = rate_limit_default({ windowMs: 6e4, limit: 30, standardHeaders: true, legacyHeaders: false });
-var triageStartLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 20, standardHeaders: true, legacyHeaders: false });
+var authLimit = rate_limit_default({ windowMs: 15 * 6e4, limit: 30, standardHeaders: true, legacyHeaders: false, store: new PgStore("auth:"), passOnStoreError: true });
+var emailLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 10, standardHeaders: true, legacyHeaders: false, store: new PgStore("email:"), passOnStoreError: true });
+var aiLimit = rate_limit_default({ windowMs: 6e4, limit: 30, standardHeaders: true, legacyHeaders: false, store: new PgStore("ai:"), passOnStoreError: true });
+var triageStartLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 20, standardHeaders: true, legacyHeaders: false, store: new PgStore("triage:"), passOnStoreError: true });
 var MAX_INTAKE_TURNS = 40;
 var ah = (fn) => (req, res, next) => fn(req, res).catch(next);
 var lang = external_exports.enum(["en", "pcm"]).default("en");
@@ -46343,6 +46388,8 @@ app.post("/api/consultations/:id/messages", chatParty, rate_limit_default({ wind
 }));
 app.use((err, _req, res, _next) => {
   if (err instanceof external_exports.ZodError) return res.status(400).json({ error: "Invalid request", details: err.flatten() });
+  const status = typeof err?.status === "number" ? err.status : 500;
+  if (status >= 400 && status < 500) return res.status(status).json({ error: status === 413 ? "Request too large" : "Invalid request" });
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 });
@@ -46353,6 +46400,7 @@ function ready() {
     await initDb();
     await seedAdmin();
     if (config.demoSeed) await seedDemo(console.log);
+    else if (config.isProd) await removeDemo(console.log);
   })().catch((e) => {
     readyPromise = null;
     throw e;

@@ -16,8 +16,9 @@ import {
 } from "./auth.js";
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
-import { seedDemo } from "./demo.js";
+import { removeDemo, seedDemo } from "./demo.js";
 import { initDb } from "./db.js";
+import { PgStore } from "./ratestore.js";
 
 const app = express();
 if (config.isProd) app.set("trust proxy", 1); // behind Vercel's proxy: needed for correct client IPs in rate limiting
@@ -28,12 +29,12 @@ app.use("/api", originGuard);
 
 // Brute-force protection on auth, and a cap on LLM-backed endpoints (cost control).
 // Applied per route (not to /auth/me, which every page load calls).
-const authLimit = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const authLimit = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false, store: new PgStore("auth:"), passOnStoreError: true });
 // Emailing endpoints: stop anyone using us to spam a mailbox.
-const emailLimit = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
-const aiLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const emailLimit = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false, store: new PgStore("email:"), passOnStoreError: true });
+const aiLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false, store: new PgStore("ai:"), passOnStoreError: true });
 // Anonymous intake start creates a database row, so cap it per IP.
-const triageStartLimit = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: true, legacyHeaders: false });
+const triageStartLimit = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: true, legacyHeaders: false, store: new PgStore("triage:"), passOnStoreError: true });
 const MAX_INTAKE_TURNS = 40;
 
 // Express 4 does not catch rejected promises; forward them to the error handler.
@@ -455,6 +456,9 @@ app.post("/api/consultations/:id/messages", chatParty, rateLimit({ windowMs: 60_
 // ---------- Errors ----------
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: "Invalid request", details: err.flatten() });
+  // Malformed JSON, oversized bodies and similar client errors carry their own 4xx status.
+  const status = typeof (err as { status?: unknown })?.status === "number" ? (err as { status: number }).status : 500;
+  if (status >= 400 && status < 500) return res.status(status).json({ error: status === 413 ? "Request too large" : "Invalid request" });
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 });
@@ -468,6 +472,7 @@ export function ready(): Promise<void> {
     await initDb();
     await seedAdmin();
     if (config.demoSeed) await seedDemo(console.log);
+    else if (config.isProd) await removeDemo(console.log); // shared demo passwords must never exist on a live system
   })().catch((e) => {
     readyPromise = null; // allow a retry on the next request
     throw e;
