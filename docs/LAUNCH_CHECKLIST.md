@@ -9,6 +9,7 @@ Check live status any time: open `/api/health`. For a real launch it must show `
 | `DATABASE_URL` | Neon connection string | Database |
 | `JWT_SECRET` | 40+ random characters | Signs sessions |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your admin login, password of 12+ characters | Creates the admin account on first start |
+| `VIEWER_EMAIL`, `VIEWER_PASSWORD` | optional read-only login for a partner or judge, password of 12+ characters | Creates a viewer account that sees platform totals only (no personal data, no actions) |
 | `MODEL_API_BASE_URL`, `MODEL_NAME`, `MODEL_API_KEY` | AI provider | All three are needed, otherwise the AI runs in mock mode |
 | `RESEND_API_KEY` | Resend key | Sends verification and reset emails |
 | `EMAIL_FROM` | `ClerkifyDx <noreply@your-domain>` | Must be on a domain verified in Resend. The `resend.dev` sender only delivers to your own address, so the app keeps email off while it is used |

@@ -45,7 +45,12 @@ export type TestId = "bp" | "fbc" | "glucose" | "urinalysis" | "malaria" | "lipi
 export interface LabParameter { name: string; value: string; unit?: string; reference?: string; flag: "normal" | "high" | "low" | "abnormal" }
 export interface LabResult { test: TestId; label: string; parameters: LabParameter[]; note?: string }
 
-export type Role = "student" | "intern" | "patient" | "doctor" | "admin";
+export type Role = "student" | "intern" | "patient" | "doctor" | "admin" | "viewer";
+export type PlatformStats = {
+  users: { students: number; interns: number; patients: number; doctors: number; total: number };
+  doctorsVerified: number; doctorsPending: number; newLast7: number; newLast30: number;
+  simulations: number; intakes: number; consultations: number; daily: { date: string; count: number }[];
+};
 export interface User {
   id: string;
   email: string;
@@ -114,6 +119,7 @@ export const api = {
   doctorProfile: () => request<{ profile: { status: string; specialty: string; mdcn_number: string } | null }>("/doctor/profile"),
   saveDoctorProfile: (b: { mdcnNumber: string; specialty: string; bio: string }) =>
     post<{ status: string; notice: string }>("/doctor/profile", b),
+  adminStats: () => request<PlatformStats>("/admin/stats"),
   adminDoctors: (status = "pending") => request<{ doctors: PendingDoctor[] }>(`/admin/doctors?status=${status}`),
   reviewDoctor: (userId: string, approve: boolean) => post<{ ok: boolean }>(`/admin/doctors/${userId}/review`, { approve }),
   doctors: () => request<{ doctors: DoctorEntry[] }>("/doctors"),

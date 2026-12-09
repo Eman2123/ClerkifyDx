@@ -8,7 +8,7 @@ import { exec, query, queryOne } from "./db.js";
 import { newId } from "./store.js";
 import { mails, sendEmail } from "./email.js";
 
-export type Role = "student" | "intern" | "patient" | "doctor" | "admin";
+export type Role = "student" | "intern" | "patient" | "doctor" | "admin" | "viewer";
 
 export interface AuthUser {
   id: string;
@@ -257,7 +257,7 @@ export async function login(email: string, pw: string, ctx: AuditCtx = {}): Prom
 /** Permanently deletes the signed-in user's account and everything linked to it. Needs the current password. */
 export async function deleteAccount(userId: string, pw: string, ctx: AuditCtx = {}): Promise<"ok" | "bad_password" | "not_allowed"> {
   const row = await queryOne<UserRow>("SELECT * FROM users WHERE id = $1", [userId]);
-  if (!row || row.role === "admin") return "not_allowed";
+  if (!row || row.role === "admin" || row.role === "viewer") return "not_allowed";
   if (!(await bcrypt.compare(pw, row.password_hash))) { await audit("account_delete_failed", userId, ctx); return "bad_password"; }
   await exec("DELETE FROM triage_sessions WHERE user_id = $1", [userId]); // intake rows are only set to NULL by the foreign key, so remove them explicitly
   await exec("DELETE FROM users WHERE id = $1", [userId]);
@@ -313,6 +313,17 @@ export async function resetPassword(raw: string, newPassword: string, ctx: Audit
   await exec("DELETE FROM auth_tokens WHERE user_id = $1", [userId]);
   await audit("password_reset", userId, ctx);
   return true;
+}
+
+/** Read-only account that can see platform totals only (no personal data, no actions). Created from env vars. */
+export async function seedViewer() {
+  if (!config.viewerEmail || !config.viewerPassword) return;
+  const row = await queryOne("SELECT id FROM users WHERE email = $1", [config.viewerEmail]);
+  if (row) return;
+  await exec("INSERT INTO users (id,email,name,password_hash,role,verified,email_verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [
+    newId(), config.viewerEmail, "Viewer", await bcrypt.hash(config.viewerPassword, 11), "viewer", 1, 1, Date.now(),
+  ]);
+  console.log(`Viewer account created for ${config.viewerEmail}`);
 }
 
 /** Creates the first admin from env vars (admins can never self-register). */

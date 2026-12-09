@@ -4,6 +4,7 @@ import Student from "./pages/Student";
 import Patient from "./pages/Patient";
 import History from "./pages/History";
 import Auth, { type AuthMode } from "./pages/Auth";
+import Overview from "./pages/Overview";
 import Admin from "./pages/Admin";
 import Doctor from "./pages/Doctor";
 import { MyConsultations } from "./pages/Consult";
@@ -14,7 +15,7 @@ import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, initials, useThem
 import { Icon } from "./icons";
 import { PatientHome, StudentHome } from "./pages/Home";
 
-type Tab = "landing" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
+type Tab = "landing" | "overview" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -31,7 +32,7 @@ export default function App() {
 
   function enter(u: User) {
     setUser(u);
-    setTab(u.role === "doctor" ? "doctor" : u.role === "admin" ? "admin" : "home");
+    setTab(u.role === "doctor" ? "doctor" : u.role === "admin" ? "admin" : u.role === "viewer" ? "overview" : "home");
   }
 
   useEffect(() => {
@@ -64,7 +65,7 @@ export default function App() {
   if (!ready) return null;
 
   const goAuth = (m: "login" | "register") => { setAuthMode(m); setTab("auth"); };
-  const home = () => setTab(!user ? "landing" : user.role === "doctor" ? "doctor" : user.role === "admin" ? "admin" : "home");
+  const home = () => setTab(!user ? "landing" : user.role === "doctor" ? "doctor" : user.role === "admin" ? "admin" : user.role === "viewer" ? "overview" : "home");
   const nav = (t: Tab, label: string) => (
     <button className={tab === t ? "active" : ""} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{label}</button>
   );
@@ -78,7 +79,7 @@ export default function App() {
     );
   }
 
-  const APP_TABS: Tab[] = ["home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
+  const APP_TABS: Tab[] = ["overview", "home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
   if (user && APP_TABS.includes(tab)) {
     const items: { t: Tab; label: string; icon: string }[] = isLearner
       ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "student", label: tr(language, "nav_sim"), icon: "ward" }, { t: "history", label: tr(language, "nav_learn"), icon: "book" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }]
@@ -86,9 +87,11 @@ export default function App() {
         ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }, { t: "consults", label: tr(language, "nav_consults"), icon: "calendar" }]
         : user.role === "doctor"
           ? [{ t: "doctor", label: "Consultation requests", icon: "steth" }]
-          : [{ t: "admin", label: "Doctor verification", icon: "shield" }];
-    const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : "Medical directorate";
-    const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : "Patient";
+          : user.role === "viewer"
+            ? [{ t: "overview", label: "Platform overview", icon: "home" }]
+            : [{ t: "overview", label: "Platform overview", icon: "home" }, { t: "admin", label: "Doctor verification", icon: "shield" }];
+    const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : user.role === "viewer" ? "Reporting" : "Medical directorate";
+    const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : user.role === "viewer" ? "Viewer (read-only)" : "Patient";
     const item = (i: { t: Tab; label: string; icon: string }, cls: string) => (
       <button key={i.t} className={`${cls} ${tab === i.t ? "on" : ""}`} aria-current={tab === i.t ? "page" : undefined} onClick={() => { setTab(i.t); window.scrollTo(0, 0); }}>
         <Icon name={i.icon} size={19} /><span>{i.label}</span>
@@ -132,6 +135,7 @@ export default function App() {
               {tab === "patient" && <Patient language={language} user={user} />}
               {tab === "consults" && user.role === "patient" && <MyConsultations />}
               {tab === "doctor" && user.role === "doctor" && <Doctor user={user} />}
+              {tab === "overview" && (user.role === "admin" || user.role === "viewer") && <Overview viewerOnly={user.role === "viewer"} />}
               {tab === "admin" && user.role === "admin" && <Admin />}
               {tab === "privacy" && <Privacy user={user} onDeleted={() => { setUser(null); setTab("landing"); }} />}
               {tab === "terms" && <Terms />}

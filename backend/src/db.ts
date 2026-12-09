@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student','intern','patient','doctor','admin')),
+  role TEXT NOT NULL CHECK (role IN ('student','intern','patient','doctor','admin','viewer')),
   verified INTEGER NOT NULL DEFAULT 0,
   created_at BIGINT NOT NULL
 );
@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS consultation_messages (
 CREATE INDEX IF NOT EXISTS idx_cmsg ON consultation_messages(consultation_id, created_at, seq);
 
 -- Authentication hardening. Existing accounts default to email_verified = 1 so nobody is locked out by the upgrade.
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student','intern','patient','doctor','admin','viewer'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until BIGINT NOT NULL DEFAULT 0;

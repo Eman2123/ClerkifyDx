@@ -12,12 +12,12 @@ import { buildRecord, triageReply } from "./triage.js";
 import { AI_DISCLAIMER, EMERGENCY_MESSAGE, detectEmergency } from "./safety.js";
 import {
   audit, clearSession, ctxOf, deleteAccount, emailSchema, login, loginSchema, logoutEverywhere, optionalAuth, originGuard, recentAudit, register, registerSchema,
-  requestPasswordReset, requireAuth, resendVerification, resetPassword, resetSchema, seedAdmin, setSession, tokenSchema, verifyEmail,
+  requestPasswordReset, requireAuth, resendVerification, resetPassword, resetSchema, seedAdmin, seedViewer, setSession, tokenSchema, verifyEmail,
 } from "./auth.js";
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
 import { removeDemo, seedDemo } from "./demo.js";
-import { initDb } from "./db.js";
+import { initDb, query, queryOne } from "./db.js";
 import { PgStore } from "./ratestore.js";
 
 const app = express();
@@ -352,6 +352,27 @@ app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (re
   res.json({ ok: true });
 }));
 
+/** Platform totals only. No names, emails or clinical text, so it is safe for the read-only viewer role. */
+app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res) => {
+  const now = Date.now(), day = 86_400_000;
+  const n = async (sql: string, p: unknown[] = []) => Number((await queryOne<{ c: string }>(sql, p))?.c ?? 0);
+  const roles = await query<{ role: string; c: string }>("SELECT role, COUNT(*) AS c FROM users GROUP BY role");
+  const by = (r: string) => Number(roles.find((x) => x.role === r)?.c ?? 0);
+  const series = await query<{ d: string; c: string }>(
+    "SELECT to_char(to_timestamp(created_at/1000.0) AT TIME ZONE 'UTC','YYYY-MM-DD') AS d, COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer') GROUP BY d ORDER BY d", [now - 14 * day]);
+  res.json({
+    users: { students: by("student"), interns: by("intern"), patients: by("patient"), doctors: by("doctor"), total: by("student") + by("intern") + by("patient") + by("doctor") },
+    doctorsVerified: await n("SELECT COUNT(*) AS c FROM doctor_profiles WHERE status = 'verified'"),
+    doctorsPending: await n("SELECT COUNT(*) AS c FROM doctor_profiles WHERE status = 'pending'"),
+    newLast7: await n("SELECT COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer')", [now - 7 * day]),
+    newLast30: await n("SELECT COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer')", [now - 30 * day]),
+    simulations: await n("SELECT COUNT(*) AS c FROM sim_sessions"),
+    intakes: await n("SELECT COUNT(*) AS c FROM triage_sessions"),
+    consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
+    daily: series.map((s) => ({ date: s.d, count: Number(s.c) })),
+  });
+}));
+
 app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
   res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
 }));
@@ -471,6 +492,7 @@ export function ready(): Promise<void> {
   readyPromise ??= (async () => {
     await initDb();
     await seedAdmin();
+    await seedViewer();
     if (config.demoSeed) await seedDemo(console.log);
     else if (config.isProd) await removeDemo(console.log); // shared demo passwords must never exist on a live system
   })().catch((e) => {

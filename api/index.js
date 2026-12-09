@@ -42829,6 +42829,8 @@ var config = {
   cookieSameSite: (process.env.COOKIE_SAMESITE ?? "lax").toLowerCase(),
   adminEmail: (process.env.ADMIN_EMAIL ?? "").toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD ?? "",
+  viewerEmail: (process.env.VIEWER_EMAIL ?? "").toLowerCase(),
+  viewerPassword: process.env.VIEWER_PASSWORD ?? "",
   isProd: process.env.NODE_ENV === "production",
   // OpenAI-compatible chat completions endpoint. Set MODEL_API_BASE_URL / MODEL_NAME / MODEL_API_KEY in the environment.
   ai: {
@@ -42850,6 +42852,7 @@ if (config.isProd) {
   if (config.email.apiKey && sandboxSender) console.warn("Email is OFF: EMAIL_FROM still uses the Resend sandbox sender. Verify a domain in Resend and set EMAIL_FROM.");
   if (!config.email.apiKey) console.warn("Email is OFF: RESEND_API_KEY is not set, so accounts activate without email verification.");
   if (config.demoSeed) console.warn("ALLOW_DEMO_SEED is on: shared demo accounts exist. Turn it off before real users sign up.");
+  if (config.viewerPassword && config.viewerPassword.length < 12) console.warn("VIEWER_PASSWORD is shorter than 12 characters. Use a long unique password.");
   if (config.adminPassword && config.adminPassword.length < 12) console.warn("ADMIN_PASSWORD is shorter than 12 characters. Use a long unique password for the admin account.");
   if (config.ai.mock) console.warn("AI is in mock mode: set MODEL_API_BASE_URL, MODEL_NAME and MODEL_API_KEY.");
 }
@@ -43247,7 +43250,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student','intern','patient','doctor','admin')),
+  role TEXT NOT NULL CHECK (role IN ('student','intern','patient','doctor','admin','viewer')),
   verified INTEGER NOT NULL DEFAULT 0,
   created_at BIGINT NOT NULL
 );
@@ -43306,6 +43309,8 @@ CREATE TABLE IF NOT EXISTS consultation_messages (
 CREATE INDEX IF NOT EXISTS idx_cmsg ON consultation_messages(consultation_id, created_at, seq);
 
 -- Authentication hardening. Existing accounts default to email_verified = 1 so nobody is locked out by the upgrade.
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student','intern','patient','doctor','admin','viewer'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until BIGINT NOT NULL DEFAULT 0;
@@ -45759,7 +45764,7 @@ async function login(email, pw, ctx = {}) {
 }
 async function deleteAccount(userId, pw, ctx = {}) {
   const row = await queryOne("SELECT * FROM users WHERE id = $1", [userId]);
-  if (!row || row.role === "admin") return "not_allowed";
+  if (!row || row.role === "admin" || row.role === "viewer") return "not_allowed";
   if (!await bcryptjs_default.compare(pw, row.password_hash)) {
     await audit("account_delete_failed", userId, ctx);
     return "bad_password";
@@ -45810,6 +45815,22 @@ async function resetPassword(raw, newPassword, ctx = {}) {
   await exec("DELETE FROM auth_tokens WHERE user_id = $1", [userId]);
   await audit("password_reset", userId, ctx);
   return true;
+}
+async function seedViewer() {
+  if (!config.viewerEmail || !config.viewerPassword) return;
+  const row = await queryOne("SELECT id FROM users WHERE email = $1", [config.viewerEmail]);
+  if (row) return;
+  await exec("INSERT INTO users (id,email,name,password_hash,role,verified,email_verified,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [
+    newId(),
+    config.viewerEmail,
+    "Viewer",
+    await bcryptjs_default.hash(config.viewerPassword, 11),
+    "viewer",
+    1,
+    1,
+    Date.now()
+  ]);
+  console.log(`Viewer account created for ${config.viewerEmail}`);
 }
 async function seedAdmin() {
   if (!config.adminEmail || !config.adminPassword) return;
@@ -46302,6 +46323,27 @@ app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (re
   await audit("doctor_review", req.user.id, ctxOf(req), `${approve ? "approved" : "rejected"} ${req.params.userId}`);
   res.json({ ok: true });
 }));
+app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res) => {
+  const now = Date.now(), day = 864e5;
+  const n = async (sql, p2 = []) => Number((await queryOne(sql, p2))?.c ?? 0);
+  const roles = await query("SELECT role, COUNT(*) AS c FROM users GROUP BY role");
+  const by = (r) => Number(roles.find((x) => x.role === r)?.c ?? 0);
+  const series = await query(
+    "SELECT to_char(to_timestamp(created_at/1000.0) AT TIME ZONE 'UTC','YYYY-MM-DD') AS d, COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer') GROUP BY d ORDER BY d",
+    [now - 14 * day]
+  );
+  res.json({
+    users: { students: by("student"), interns: by("intern"), patients: by("patient"), doctors: by("doctor"), total: by("student") + by("intern") + by("patient") + by("doctor") },
+    doctorsVerified: await n("SELECT COUNT(*) AS c FROM doctor_profiles WHERE status = 'verified'"),
+    doctorsPending: await n("SELECT COUNT(*) AS c FROM doctor_profiles WHERE status = 'pending'"),
+    newLast7: await n("SELECT COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer')", [now - 7 * day]),
+    newLast30: await n("SELECT COUNT(*) AS c FROM users WHERE created_at >= $1 AND role NOT IN ('admin','viewer')", [now - 30 * day]),
+    simulations: await n("SELECT COUNT(*) AS c FROM sim_sessions"),
+    intakes: await n("SELECT COUNT(*) AS c FROM triage_sessions"),
+    consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
+    daily: series.map((s) => ({ date: s.d, count: Number(s.c) }))
+  });
+}));
 app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
   res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
 }));
@@ -46399,6 +46441,7 @@ function ready() {
   readyPromise ??= (async () => {
     await initDb();
     await seedAdmin();
+    await seedViewer();
     if (config.demoSeed) await seedDemo(console.log);
     else if (config.isProd) await removeDemo(console.log);
   })().catch((e) => {
