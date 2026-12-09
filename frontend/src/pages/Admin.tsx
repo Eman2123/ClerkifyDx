@@ -40,7 +40,7 @@ export default function Admin() {
 
   return (
     <div className="adm">
-      <div className="adm-in">
+      <div>
         <header className="adm-head">
           <p className="adm-eyebrow">Administration</p>
           <h1>Doctor verification</h1>

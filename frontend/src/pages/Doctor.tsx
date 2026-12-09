@@ -11,6 +11,7 @@ export default function Doctor({ user }: { user: User }) {
   const [chatId, setChatId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
+  const [filter, setFilter] = useState<"all" | "requested" | "accepted" | "completed">("all");
 
   const load = () => {
     api.doctorProfile().then((r) => setProfile(r.profile)).catch((e: Error) => setError(e.message));
@@ -62,18 +63,26 @@ export default function Doctor({ user }: { user: User }) {
   const rec = open?.shared ? open.record : null;
   return (
     <section>
-      <div className="page-head"><h2>Consultation requests</h2><p className="muted">Review the patient summary only after you accept a request. Chat is for non-urgent follow-up.</p></div>
-      <div className="stats">
-        <div className="stat"><b>{count("requested")}</b><span>Waiting for you</span></div>
-        <div className="stat"><b>{count("accepted")}</b><span>In progress</span></div>
-        <div className="stat"><b>{count("completed")}</b><span>Completed</span></div>
+      <header className="dash-head">
+        <div><p className="dash-date">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p><h1>Consultation requests</h1></div>
+      </header>
+      <p className="muted" style={{ maxWidth: "62ch", margin: "6px 0 0" }}>You see a patient summary only after you accept a request. Chat is for non-urgent follow-up.</p>
+      <div className="band" role="list">
+        <div role="listitem"><b>{count("requested")}</b><span>waiting for you</span></div>
+        <div role="listitem"><b>{count("accepted")}</b><span>in progress</span></div>
+        <div role="listitem"><b>{count("completed")}</b><span>completed</span></div>
+      </div>
+      <div className="ftabs" role="tablist" aria-label="Filter requests">
+        {([["all", "All"], ["requested", "Waiting"], ["accepted", "In progress"], ["completed", "Completed"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{l}</button>
+        ))}
       </div>
       {error && <p className="error">{error}</p>}
       {list.length === 0 && <div className="empty"><b>No requests yet</b><span>When a patient requests you, it will appear here.</span></div>}
       <div className={rec ? "two-col" : ""}>
         <div className="reqs">
-          {list.map((c) => (
-            <article key={c.id} className={`req ${open?.id === c.id ? "sel" : ""}`}>
+          {list.filter((c) => filter === "all" || c.status === filter).map((c) => (
+            <article key={c.id} className={`req st-${c.status} ${open?.id === c.id ? "sel" : ""}`}>
               <header>
                 <span className="avatar">{initials(c.patientName ?? "P")}</span>
                 <div><b>{c.patientName}</b>{c.reason && <p className="muted">{c.reason}</p>}</div>

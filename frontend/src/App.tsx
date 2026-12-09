@@ -10,9 +10,11 @@ import { MyConsultations } from "./pages/Consult";
 import { tr } from "./i18n";
 import Landing from "./pages/Landing";
 import { Privacy, Terms, CookieNotice } from "./pages/Legal";
-import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, useTheme } from "./ui";
+import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, initials, useTheme } from "./ui";
+import { Icon } from "./icons";
+import { PatientHome, StudentHome } from "./pages/Home";
 
-type Tab = "landing" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
+type Tab = "landing" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -29,7 +31,7 @@ export default function App() {
 
   function enter(u: User) {
     setUser(u);
-    setTab(u.role === "student" || u.role === "intern" ? "student" : u.role === "doctor" ? "doctor" : u.role === "admin" ? "admin" : "patient");
+    setTab(u.role === "doctor" ? "doctor" : u.role === "admin" ? "admin" : "home");
   }
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function App() {
   if (!ready) return null;
 
   const goAuth = (m: "login" | "register") => { setAuthMode(m); setTab("auth"); };
-  const home = () => setTab(!user ? "landing" : isLearner ? "student" : user.role === "doctor" ? "doctor" : user.role === "admin" ? "admin" : "patient");
+  const home = () => setTab(!user ? "landing" : user.role === "doctor" ? "doctor" : user.role === "admin" ? "admin" : "home");
   const nav = (t: Tab, label: string) => (
     <button className={tab === t ? "active" : ""} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{label}</button>
   );
@@ -76,14 +78,79 @@ export default function App() {
     );
   }
 
+  const APP_TABS: Tab[] = ["home", "student", "history", "patient", "consults", "doctor", "admin"];
+  if (user && APP_TABS.includes(tab)) {
+    const items: { t: Tab; label: string; icon: string }[] = isLearner
+      ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "student", label: tr(language, "nav_sim"), icon: "ward" }, { t: "history", label: tr(language, "nav_learn"), icon: "book" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }]
+      : user.role === "patient"
+        ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }, { t: "consults", label: tr(language, "nav_consults"), icon: "calendar" }]
+        : user.role === "doctor"
+          ? [{ t: "doctor", label: "Consultation requests", icon: "steth" }]
+          : [{ t: "admin", label: "Doctor verification", icon: "shield" }];
+    const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : "Medical directorate";
+    const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : "Patient";
+    const item = (i: { t: Tab; label: string; icon: string }, cls: string) => (
+      <button key={i.t} className={`${cls} ${tab === i.t ? "on" : ""}`} aria-current={tab === i.t ? "page" : undefined} onClick={() => { setTab(i.t); window.scrollTo(0, 0); }}>
+        <Icon name={i.icon} size={19} /><span>{i.label}</span>
+      </button>
+    );
+    return (
+      <div className="shell">
+        <a className="skip" href="#main">Skip to content</a>
+        <aside className="side">
+          <button className="side-logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
+          <p className="side-dept">{dept}</p>
+          <nav aria-label="Main">{items.map((i) => item(i, "side-link"))}</nav>
+          <div className="side-foot">
+            <div className="side-user">
+              <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
+              <div><b>{user.name}</b><small>{roleLine}</small></div>
+            </div>
+            <button className="side-link" onClick={() => { setTab("privacy"); window.scrollTo(0, 0); }}><Icon name="lock" size={18} /><span>Privacy and account</span></button>
+            <button className="side-link" onClick={logout}><Icon name="out" size={18} /><span>Log out</span></button>
+          </div>
+        </aside>
+        <div className="shell-main">
+          <div className="topbar">
+            <button className="top-logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
+            <span className="top-tag">Nigeria&rsquo;s First Digital Teaching Hospital</span>
+            <div className="lang" role="group" aria-label="Language">
+              <button aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button>
+              <button aria-pressed={language === "pcm"} onClick={() => setLanguage("pcm")}>Pidgin</button>
+            </div>
+            <ThemeToggle theme={theme} onChange={setTheme} />
+            <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} /></div>
+          </div>
+          {mock && <div className="banner">Demo mode: AI service key not set, AI replies are placeholders.</div>}
+          {user.role === "doctor" && !user.verified && <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>}
+          <main id="main" tabIndex={-1} className="shell-content">
+            <ErrorBoundary resetKey={tab}>
+              {tab === "home" && isLearner && <StudentHome user={user} go={(t) => setTab(t)} />}
+              {tab === "home" && user.role === "patient" && <PatientHome user={user} go={(t) => setTab(t)} />}
+              {tab === "student" && isLearner && <Student language={language} />}
+              {tab === "history" && isLearner && <History />}
+              {tab === "patient" && <Patient language={language} user={user} />}
+              {tab === "consults" && user.role === "patient" && <MyConsultations />}
+              {tab === "doctor" && user.role === "doctor" && <Doctor user={user} />}
+              {tab === "admin" && user.role === "admin" && <Admin />}
+            </ErrorBoundary>
+          </main>
+        </div>
+        <nav className="tabbar" aria-label="Main">{items.map((i) => item(i, "tab-link"))}</nav>
+        <CookieNotice onMore={() => { setTab("privacy"); window.scrollTo(0, 0); }} />
+      </div>
+    );
+  }
+
   return (
-    <div className="app" data-surface={tab === "admin" ? "console" : undefined}>
+    <div className="app">
       <a className="skip" href="#main">Skip to content</a>
       <header className="header">
         <button className="logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
         <nav aria-label="Main">
           {!user && nav("landing", "Home")}
-          {isLearner && <>{nav("student", tr(language, "nav_sim"))}{nav("history", tr(language, "nav_learn"))}</>}
+          {isLearner && <>{nav("home", "Dashboard")}{nav("student", tr(language, "nav_sim"))}{nav("history", tr(language, "nav_learn"))}</>}
+          {user?.role === "patient" && nav("home", "Dashboard")}
           {(!user || user.role === "patient" || isLearner) && nav("patient", tr(language, "nav_intake"))}
           {user?.role === "patient" && nav("consults", tr(language, "nav_consults"))}
           {user?.role === "doctor" && nav("doctor", "Doctor dashboard")}
@@ -107,7 +174,7 @@ export default function App() {
       {user?.role === "doctor" && !user.verified && (
         <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>
       )}
-      <main id="main" tabIndex={-1} className={tab === "landing" || tab === "admin" ? "wide" : ""}>
+      <main id="main" tabIndex={-1} className={tab === "landing" ? "wide" : ""}>
         <ErrorBoundary resetKey={tab}>
           {tab === "landing" && <Landing demo={demo} onAuth={enter} onPatient={() => setTab("patient")} onSignup={() => goAuth("register")} />}
           {tab === "student" && isLearner && <Student language={language} />}
