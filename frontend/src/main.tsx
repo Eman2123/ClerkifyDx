@@ -4,6 +4,7 @@ import App from "./App";
 import "@fontsource/orbitron/600.css";
 import "@fontsource/orbitron/700.css";
 import "@fontsource/orbitron/800.css";
+import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "@fontsource/fraunces/600.css";
 import "@fontsource/fraunces/700.css";
 import "@fontsource/fraunces/600-italic.css";

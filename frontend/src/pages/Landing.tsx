@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./landing.css";
 import { api, type User } from "../api";
 import { Logo } from "../ui";
-import { ConsultArt, HistoryArt, LabArt, ShieldArt } from "../art";
 
 /** Scripted example for the hero. Nothing here calls the AI; it shows what a session feels like. */
 const ASK = [
@@ -14,7 +13,11 @@ const ASK = [
   { topic: "Immunisation", q: "Is his immunisation up to date?", a: "We never finish the card." },
 ];
 
-const TERMS = ["Presenting complaint", "History", "Systems review", "Drug history", "Family and social", "Examination", "Investigations", "Assessment", "Plan"];
+/** Real questions from the ward, in the two ways a patient might hear them. */
+const PHRASES = [
+  "Wetin dey worry you?", "What brought you in today?", "How long e don start?", "Any fits or shaking?",
+  "E dey pass urine well?", "Is he feeding?", "Where exactly e dey pain you?", "Does anything make it worse?",
+];
 
 const ORGS = [
   { id: "school", name: "Medical schools", line: "More clerking practice than the timetable allows.", who: "Students and tutors", demo: 0,
@@ -31,31 +34,6 @@ type Row = [string, string, string, boolean];
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Counts up to a number when it scrolls into view. */
-function Count({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [n, setN] = useState(reduced() ? to : 0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced()) return;
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / 1200);
-        setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [to]);
-  return <span ref={ref}>{n}</span>;
-}
-
 const PIDGIN = {
   en: { q: "Which part of your body is hurting, and when did it start?", a: "My stomach, since last night.", c: "I understand and consent to my information being processed for this purpose." },
   pcm: { q: "Which part of your body dey pain you, and when e start?", a: "My belly, since last night.", c: "I don understand and I gree make dem use my information for this thing." },
@@ -69,6 +47,8 @@ function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
     el.classList.add("fx");
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     el.querySelectorAll("[data-r]").forEach((n) => io.observe(n));
+    // The hero is the first thing seen, so it plays on load instead of waiting to scroll into view.
+    const t = window.setTimeout(() => el.querySelectorAll(".lp-hero [data-r]").forEach((n) => n.classList.add("in")), 60);
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -79,9 +59,39 @@ function useScrollFx(root: React.RefObject<HTMLDivElement | null>) {
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     window.addEventListener("scroll", onScroll, { passive: true });
     update();
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); el.classList.remove("fx"); };
+    return () => { window.clearTimeout(t); io.disconnect(); window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); el.classList.remove("fx"); };
   }, [root]);
 }
+
+/** A stained blood smear as seen down the microscope: eosin pink cells, hematoxylin purple nuclei. */
+function MicroField() {
+  const cells = useMemo(() => {
+    let s = 11;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: 64 }, (_, i) => ({ x: 14 + r() * 292, y: 14 + r() * 292, r: 8 + r() * 14, w: i % 4 === 0 }));
+  }, []);
+  return (
+    <svg viewBox="0 0 320 320" role="img" aria-label="A stained blood smear under the microscope">
+      <defs><clipPath id="mf"><circle cx="160" cy="160" r="152" /></clipPath></defs>
+      <circle cx="160" cy="160" r="158" fill="var(--eosin)" />
+      <g clipPath="url(#mf)">
+        {cells.map((c, i) => c.w ? (
+          <g key={i}>
+            <circle cx={c.x} cy={c.y} r={c.r * 1.15} fill="#EE86A2" opacity=".55" />
+            <circle cx={c.x + 1} cy={c.y} r={c.r * .62} fill="#3A1F96" />
+          </g>
+        ) : (
+          <g key={i}>
+            <circle cx={c.x} cy={c.y} r={c.r} fill="#EE86A2" opacity=".8" />
+            <circle cx={c.x} cy={c.y} r={c.r * .42} fill="var(--eosin)" />
+          </g>
+        ))}
+      </g>
+      <circle cx="160" cy="160" r="157" fill="none" stroke="var(--hema)" strokeWidth="6" />
+    </svg>
+  );
+}
+
 const LABS: { id: string; label: string; note: string; rows: Row[] }[] = [
   { id: "bp", label: "Blood pressure", note: "Adult", rows: [["Systolic", "142 mmHg", "under 120", true], ["Diastolic", "90 mmHg", "under 80", true], ["Pulse", "88 per min", "60 to 100", false]] },
   { id: "fbc", label: "Full blood count", note: "Child aged 4", rows: [["Haemoglobin", "9.6 g/dL", "11.5 to 13.5", true], ["White cells", "13.1 ×10⁹/L", "5.5 to 15.5", false], ["Platelets", "118 ×10⁹/L", "150 to 400", true]] },
@@ -111,6 +121,8 @@ const DEMOS = [
   { label: "Try as doctor", email: "doctor@clerkifydx.demo" },
 ];
 
+const dly = (n: number) => ({ "--d": n }) as React.CSSProperties;
+
 export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: boolean; onAuth: (u: User) => void; onPatient: () => void; onSignup: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -122,8 +134,6 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
   const [typing, setTyping] = useState("");
   const [pending, setPending] = useState<number | null>(null);
   const manual = useRef(false);
-  const logRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { logRef.current?.scrollTo({ top: 1e5, behavior: "smooth" }); }, [asked, pending]);
 
   // The hero demo plays itself once, then hands over to the visitor.
   useEffect(() => {
@@ -131,22 +141,22 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
     let dead = false;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     (async () => {
-      await wait(900);
+      await wait(1100);
       for (const i of [0, 2, 3]) {
         for (let k = 1; k <= ASK[i].q.length; k++) {
           if (dead || manual.current) return;
           setTyping(ASK[i].q.slice(0, k));
-          await wait(26);
+          await wait(24);
         }
-        await wait(350);
+        await wait(300);
         if (dead || manual.current) return;
         setTyping("");
         setAsked((s) => (s.includes(i) ? s : [...s, i]));
         setPending(i);
-        await wait(900);
+        await wait(800);
         if (dead || manual.current) return;
         setPending(null);
-        await wait(500);
+        await wait(1500);
       }
     })();
     return () => { dead = true; setTyping(""); setPending(null); };
@@ -162,89 +172,74 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
     finally { setBusy(false); }
   }
   const left = ASK.filter((_, i) => !asked.includes(i)).map((a) => a.topic.toLowerCase());
+  const last = asked.length ? asked[asked.length - 1] : null;
 
-  const o = ORGS[org];
   return (
     <div className="lp" ref={root}>
       <div className="lp-prog" aria-hidden="true" />
 
       <section className="lp-hero">
         <div className="lp-mark" aria-hidden="true"><Logo /></div>
-        <svg className="lp-ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h250l20-8 16 8h60l14 6 18-56 24 96 20-46h40l16-8 16 8h160l14 6 18-56 24 96 20-46h40l16-8 16 8h110" /></svg>
-        <div className="lp-in lp-hero-grid">
-          <div className="lp-hero-copy">
-            <p className="lp-pill" data-r>Clerking practice in English and Nigerian Pidgin</p>
-            <h1 data-r style={{ "--d": 1 } as React.CSSProperties}>Practise the history <em>before the patient is real.</em></h1>
-            <p className="lp-lead" data-r style={{ "--d": 2 } as React.CSSProperties}>
-              ClerkifyDx is a simulated ward. Take a history from an AI patient, order tests, and see exactly what you missed.
-              Patients can describe symptoms in English or Nigerian Pidgin, and a verified doctor reads the summary.
-            </p>
-            <div className="lp-cta" data-r style={{ "--d": 3 } as React.CSSProperties}>
-              {demo ? (
-                <button className="big lp-primary" disabled={busy} onClick={() => tryDemo(DEMOS[0].email)}>Try the student demo</button>
-              ) : (
-                <button className="big lp-primary" onClick={onSignup}>Create a free account</button>
-              )}
-              <button className="big lp-ghost" onClick={onPatient}>Describe my symptoms</button>
-            </div>
-            {error && <p className="lp-err">{error}</p>}
-            <p className="lp-cue" data-r style={{ "--d": 3 } as React.CSSProperties}><a href="#for">See who it is built for</a></p>
-            <div className="lp-stats" data-r style={{ "--d": 4 } as React.CSSProperties}>
-              <div><b><Count to={13} /></b><span>clinical cases</span></div>
-              <div><b><Count to={6} /></b><span>investigations</span></div>
-              <div><b><Count to={2} /></b><span>languages</span></div>
-            </div>
-          </div>
+        <div className="lp-in">
+          <h1 className="lp-quote" data-r><span className="q">“</span>The body just dey hot since Monday, e no gree chop.<span className="q">”</span></h1>
+          <p className="lp-who" data-r style={dly(1)}>The mother of a four-year-old, on the paediatric ward. You are the clerk.</p>
 
-          <div className="lp-stage" data-r="scale">
-            <div className="lp-win" aria-label="Try asking the patient's mother">
-              <div className="lp-win-h">
-                <span className="av"><Logo /></span>
-                <div><b>Child with fever</b><small>Simulated patient, paediatrics</small></div>
-                <span className="cov" aria-live="polite">{asked.length}/{ASK.length}</span>
+          <div className="lp-hero-row">
+            <div className="lp-hero-copy" data-r style={dly(2)}>
+              <p className="lp-lead">
+                ClerkifyDx is a simulated ward. Take a history from an AI patient, order tests, and see exactly what you missed.
+                Patients can describe symptoms in English or Nigerian Pidgin, and a verified doctor reads the summary.
+              </p>
+              <div className="lp-cta">
+                {demo ? (
+                  <button className="big lp-primary" disabled={busy} onClick={() => tryDemo(DEMOS[0].email)}>Try the student demo</button>
+                ) : (
+                  <button className="big lp-primary" onClick={onSignup}>Create a free account</button>
+                )}
+                <button className="big lp-ghost" onClick={onPatient}>Describe my symptoms</button>
               </div>
-              <div className="lp-meter"><i style={{ width: `${(asked.length / ASK.length) * 100}%` }} /></div>
-              <div className="lp-log" ref={logRef}>
-                <div className="lp-msg them"><p>The body just dey hot since Monday, e no gree chop.</p></div>
-                {asked.map((i) => (
-                  <div key={i}>
-                    <div className="lp-msg you"><p>{ASK[i].q}</p></div>
-                    {pending === i
-                      ? <div className="lp-msg them"><p className="dots"><i /><i /><i /></p></div>
-                      : <div className="lp-msg them"><p>{ASK[i].a}</p></div>}
-                  </div>
-                ))}
-              </div>
-              <div className="lp-input">{typing ? <>{typing}<u /></> : <span>{manual.current || asked.length >= 3 ? "Choose a question below" : "Ask the patient a question"}</span>}</div>
-              <div className="lp-chips">
+              {error && <p className="lp-err">{error}</p>}
+            </div>
+
+            <div className="lp-ask" data-r="scale" style={dly(3)} role="group" aria-label="Try asking the patient's mother">
+              <p className="lp-q" aria-live="polite">
+                {typing ? <>{typing}<u /></> : last !== null ? ASK[last].q : "Pick a question to ask her."}
+              </p>
+              <p className="lp-a">
+                {pending !== null ? <span className="dots"><i /><i /><i /></span> : last !== null ? ASK[last].a : "She only answers what you ask."}
+              </p>
+              <div className="lp-wells" aria-hidden="true">{ASK.map((_, i) => <i key={i} className={asked.includes(i) ? "on" : ""} />)}</div>
+              <div className="lp-qs">
                 {ASK.map((a, i) => (
                   <button key={a.q} disabled={asked.includes(i)} onClick={() => pick(i)}>{a.topic}</button>
                 ))}
               </div>
-              <p className="lp-gap" aria-live="polite">{left.length === 0 ? "Everything on this list is covered." : <>Not asked yet: {left.join(", ")}.</>}</p>
+              <p className="lp-gap" aria-live="polite">{left.length === 0 ? "You covered everything on this list." : <>{asked.length} of {ASK.length} asked. Still to ask: {left.join(", ")}.</>}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="lp-band" aria-hidden="true"><div className="lp-band-run">{[...TERMS, ...TERMS].map((w, i) => <span key={i}>{w}</span>)}</div></div>
+      <div className="lp-band" aria-hidden="true"><div className="lp-band-run">{[...PHRASES, ...PHRASES].map((w, i) => <span key={i}>{w}</span>)}</div></div>
 
-      <section className="lp-sec first s-white" id="for">
+      <section className="lp-sec s-white" id="for">
         <div className="lp-in">
           <h2 className="lp-title" data-r>Built for the places medicine is learned and practised.</h2>
           <div className="lp-orgs">
-            <div className="lp-org-list" role="tablist" aria-label="Organisation type" data-r="left">
-              {ORGS.map((x, i) => (
-                <button key={x.id} role="tab" aria-selected={org === i} className={org === i ? "on" : ""} onClick={() => setOrg(i)}>
-                  <b>{x.name}</b><small>{x.who}</small>
+            {ORGS.map((x, i) => (
+              <div key={x.id} className={"lp-org" + (org === i ? " on" : "")} data-r style={dly(i)}>
+                <button className="lp-org-h" aria-expanded={org === i} aria-controls={"org-" + x.id} onClick={() => setOrg(i)}>
+                  <span className="nm">{x.name}</span><span className="wh">{x.who}</span>
                 </button>
-              ))}
-            </div>
-            <div className="lp-org-body" key={o.id} role="tabpanel">
-              <h3>{o.line}</h3>
-              <ul>{o.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              {demo && <button className="secondary" disabled={busy} onClick={() => tryDemo(DEMOS[o.demo].email)}>{DEMOS[o.demo].label.replace("Try as", "Open the")} view</button>}
-            </div>
+                {org === i && (
+                  <div className="lp-org-body" id={"org-" + x.id}>
+                    <h3>{x.line}</h3>
+                    <ul>{x.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                    {demo && <button className="secondary" disabled={busy} onClick={() => tryDemo(DEMOS[x.demo].email)}>{DEMOS[x.demo].label.replace("Try as", "Open the")} view</button>}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
           <p className="lp-note" data-r>Cases and emergency rules should be reviewed by your clinical lead before formal teaching use.</p>
         </div>
@@ -254,21 +249,32 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
         <div className="lp-in lp-split">
           <div>
             <h2 className="lp-title" data-r>Take the history, then see the gaps.</h2>
-            <p className="lp-p" data-r>Three steps, repeated until it feels natural.</p>
+            <ol className="lp-steps">
+              <li data-r><b>Pick a case.</b> Thirteen cases across paediatrics, obstetrics, surgery and internal medicine, from simple to complex.</li>
+              <li data-r style={dly(1)}><b>Ask in your own words.</b> The patient answers only what you ask, in English or Pidgin, and never names the diagnosis.</li>
+              <li data-r style={dly(2)}><b>Read the review.</b> Strengths, questions you missed, red flags that slipped by, and how your reasoning held up.</li>
+            </ol>
             <p data-r><button onClick={onSignup}>Start practising</button></p>
           </div>
-          <div className="lp-art" data-r="scale"><HistoryArt /></div>
-        </div>
-        <div className="lp-in lp-cards">
-          <article className="c1" data-r><span>1</span><h3>Pick a case</h3><p>Thirteen cases across paediatrics, obstetrics, surgery and internal medicine, from simple to complex.</p></article>
-          <article className="c2" data-r style={{ "--d": 1 } as React.CSSProperties}><span>2</span><h3>Ask in your own words</h3><p>The patient answers only what you ask, in English or Pidgin, and never names the diagnosis.</p></article>
-          <article className="c3" data-r style={{ "--d": 2 } as React.CSSProperties}><span>3</span><h3>Read the review</h3><p>Strengths, questions you missed, red flags that slipped by, and how your reasoning held up.</p></article>
+          <figure className="lp-marked" data-r="scale">
+            <figcaption>Your history of the child with fever, marked</figcaption>
+            <p>
+              Four-day fever, <mark className="ok">since Monday</mark>. No fits. Not feeding since yesterday.
+              Sleeps under a torn net. <span className="miss">No question about urine output.</span> <span className="miss">Immunisation card not asked about.</span>
+            </p>
+            <ul>
+              <li className="miss"><b>Urine output.</b> Reduced intake and fever in a child: you did not rule out dehydration.</li>
+              <li className="miss"><b>Immunisation.</b> An unfinished card changes which causes are likely.</li>
+              <li className="ok"><b>Fits.</b> You asked early. Good.</li>
+            </ul>
+            <small>Example review written for this page, not a real student.</small>
+          </figure>
         </div>
       </section>
 
       <section className="lp-sec s-white">
         <div className="lp-in lp-split flip">
-          <div className="lp-art" data-r="scale"><LabArt /></div>
+          <div className="lp-art" data-r="scale"><MicroField /></div>
           <div>
             <h2 className="lp-title" data-r>Request tests and read the results.</h2>
             <p className="lp-p" data-r>Blood pressure, full blood count, blood glucose, urinalysis, malaria parasite test and lipid profile. Results are fixed teaching data written for each case, not generated by AI, and your review notes which tests you chose.</p>
@@ -291,10 +297,10 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
       </section>
 
       <section className="lp-sec s-navy">
-        <div className="lp-in lp-split">
-          <div>
-            <h2 className="lp-title" data-r>Emergencies are checked before the AI sees a word.</h2>
-            <p className="lp-p" data-r>Every patient message passes a rule-based red-flag check first, so urgent guidance does not depend on a model or the network.</p>
+        <div className="lp-in">
+          <h2 className="lp-title" data-r>Emergencies are checked before the AI sees a word.</h2>
+          <p className="lp-p" data-r>Every patient message passes a rule-based red-flag check first, so urgent guidance does not depend on a model or the network.</p>
+          <div className="lp-safe">
             <div className="lp-try" data-r>
               <p className="lp-try-h">Try a patient message</p>
               <div className="lp-try-btns">
@@ -312,27 +318,25 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
               <li><b>The AI carries on</b>Only if nothing urgent is found. It asks about symptoms and nothing else.</li>
             </ol>
           </div>
-          <div className="lp-art" data-r="scale"><ShieldArt /></div>
         </div>
       </section>
 
       <section className="lp-sec s-tint">
-        <div className="lp-in lp-split flip">
-          <div className="lp-art" data-r="scale"><ConsultArt /></div>
+        <div className="lp-in lp-split">
           <div>
             <h2 className="lp-title" data-r>Patients describe. Doctors decide.</h2>
             <p className="lp-p" data-r>Intake asks one question at a time, with your consent first. The AI collects symptoms and passes them on. It does not explain causes, name conditions or suggest treatment. A doctor sees the summary only after accepting your request.</p>
-            <div className="lp-lang" data-r>
-              <div className="lp-lang-t" role="group" aria-label="Language">
-                <button className={pl === "en" ? "on" : ""} aria-pressed={pl === "en"} onClick={() => setPl("en")}>English</button>
-                <button className={pl === "pcm" ? "on" : ""} aria-pressed={pl === "pcm"} onClick={() => setPl("pcm")}>Pidgin</button>
-              </div>
-              <div className="lp-msg them"><p>{PIDGIN[pl].q}</p></div>
-              <div className="lp-msg you"><p>{PIDGIN[pl].a}</p></div>
-              <small>{PIDGIN[pl].c}</small>
-            </div>
             <p className="lp-states" data-r><span className="tag requested">requested</span> <span className="tag accepted">accepted</span> <span className="tag completed">completed</span> <span className="tag declined">declined</span></p>
             <p data-r><button onClick={onPatient}>Start intake</button></p>
+          </div>
+          <div className="lp-lang" data-r="scale">
+            <div className="lp-lang-t" role="group" aria-label="Language">
+              <button className={pl === "en" ? "on" : ""} aria-pressed={pl === "en"} onClick={() => setPl("en")}>English</button>
+              <button className={pl === "pcm" ? "on" : ""} aria-pressed={pl === "pcm"} onClick={() => setPl("pcm")}>Pidgin</button>
+            </div>
+            <div className="lp-msg them"><p>{PIDGIN[pl].q}</p></div>
+            <div className="lp-msg you"><p>{PIDGIN[pl].a}</p></div>
+            <small>{PIDGIN[pl].c}</small>
           </div>
         </div>
       </section>
@@ -351,7 +355,7 @@ export default function Landing({ demo, onAuth, onPatient, onSignup }: { demo: b
           <h2 data-r>See it in under three minutes.</h2>
           <p data-r>{demo ? "Use a shared demo account. There is no real patient data in it." : "Create an account, or start an intake without one."}</p>
           <div className="lp-cta" data-r>
-            {demo ? DEMOS.map((d, i) => <button key={d.email} className={"big " + (i === 0 ? "lp-primary" : "lp-ghost")} disabled={busy} onClick={() => tryDemo(d.email)}>{d.label}</button>)
+            {demo ? DEMOS.map((x, i) => <button key={x.email} className={"big " + (i === 0 ? "lp-primary" : "lp-ghost")} disabled={busy} onClick={() => tryDemo(x.email)}>{x.label}</button>)
                   : <button className="big lp-primary" onClick={onSignup}>Create an account</button>}
           </div>
           <small>Educational software. Not a medical device, and it does not replace a doctor.</small>
