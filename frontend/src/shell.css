@@ -87,3 +87,46 @@
   .tab-link.on{color:var(--brand)}[data-theme=dark] .tab-link.on{color:var(--cyan)}
   .cookie{bottom:72px}
 }
+
+/* ============ Simulation and chat: one calm clinical workspace ============ */
+.shell .sim-bar{gap:14px;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.shell .sim-bar>.secondary{min-height:38px;padding:0 14px;font-size:14px}
+.shell .sim-title h2{font-size:1.5rem;font-weight:800}
+.shell .asked{border:0;background:none;padding:0;font-weight:600}
+.shell .sim{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.shell .sim .panel{box-shadow:none}
+.shell .sim .consult{padding:0;gap:0;overflow:hidden}
+.shell .sim .pt-head{padding:14px 18px;border-bottom:1px solid var(--line)}
+.shell .sim .pt-av{width:40px;height:40px}
+.shell .sim .cc{margin:0;border:0;border-bottom:1px solid var(--line);border-left:4px solid var(--cyan-d);border-radius:0;background:var(--tint);padding:12px 18px;font-size:14.5px;line-height:1.5}
+.shell .sim .cc small{font-size:12.5px;color:var(--brand-d)}
+[data-theme=dark] .shell .sim .cc small{color:var(--cyan)}
+.shell .sim .imgcase{padding:14px 18px;border-bottom:1px solid var(--line)}
+.shell .sim .consult .chat{border:0;border-radius:0;margin:0;padding:18px;gap:10px;height:clamp(300px,46vh,440px);background:var(--paper)}
+.shell .bubble{max-width:76%;border-radius:10px;font-size:15px;line-height:1.5;padding:10px 14px}
+.shell .bubble.you{border-bottom-right-radius:3px}.shell .bubble.patient{border-bottom-left-radius:3px}
+.shell .chat-hint{padding:0 24px}
+.shell .quick{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:10px 18px;border-top:1px solid var(--line);background:var(--card)}
+.shell .quick .fchip{flex:none;border:0;background:var(--tint);color:var(--ink);border-radius:6px;font-weight:600;text-transform:none;padding:7px 12px}
+.shell .quick .fchip:hover{background:var(--brand);color:#fff}
+.shell .sim .consult>.row{margin:0;padding:12px 18px;border-top:1px solid var(--line);align-items:center;gap:10px;flex-wrap:nowrap}
+.shell .sim .consult>.row input{flex:1;min-width:0;min-height:44px}
+.shell .sim .consult>.row button{min-height:44px;padding:0 20px}
+.shell .sim>.labs{padding:16px 18px;background:var(--card);border:1px solid var(--line)}
+.shell .sim .labs h4{font-size:1rem;font-weight:800;margin:0 0 2px}
+.shell .sim .lab-btns{gap:6px}
+.shell .sim .lab-btns .fchip{border-radius:6px;text-transform:none;font-weight:600;color:var(--ink);padding:7px 11px}
+.shell .sim .lab-btns .fchip[aria-pressed=true]{background:var(--tint);color:var(--brand-d);border-color:var(--brand);opacity:1}
+[data-theme=dark] .shell .sim .lab-btns .fchip[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan)}
+.shell .sim .lab-card{border-radius:6px;background:var(--soft)}
+.shell .sim .clerk{padding:18px}
+.shell .sim .clerk h2{font-size:1.15rem;margin:0 0 2px}
+.shell .sim .clerk label{font-size:14px;font-weight:700;gap:0}
+.shell .sim .clerk .n{width:20px;height:20px;font-size:12px}
+.shell .sim .clerk .row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+.shell .sim .clerk .big{width:100%;min-height:48px}
+.shell .sim .clerk .secondary{border:0;background:none;color:var(--muted);font-weight:600;min-height:36px}
+@media(max-width:900px){.shell .sim{grid-template-columns:1fr}.shell .sim>.consult,.shell .sim>.labs,.shell .sim>.clerk{grid-column:1;grid-row:auto}.shell .sim .consult .chat{height:clamp(280px,50vh,420px)}.shell .bubble{max-width:88%}}
+.shell .sim .clerk label{display:block}
+.shell .sim .clerk label>textarea,.shell .sim .clerk label>input{display:block;width:100%;box-sizing:border-box}
+.shell .sim .clerk .n{vertical-align:1px}
