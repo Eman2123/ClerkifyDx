@@ -9,8 +9,8 @@
 .side-dept{margin:26px 10px 8px;font-size:12.5px;font-weight:700;color:#8FA9DC}
 .side nav{display:flex;flex-direction:column;gap:2px}
 .side-link{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:6px;font-size:14.5px;font-weight:600;color:#CFDDFB;position:relative}
-.side-link:hover{background:rgba(255,255,255,.07);color:#fff}
-.side-link.on{background:rgba(255,255,255,.1);color:#fff}
+.side .side-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.side .side-link.on,.side .side-link.on:hover{background:rgba(255,255,255,.13);color:#fff}
 .side-link.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--cyan)}
 .side-link:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
@@ -48,6 +48,7 @@
 .sheet.note p{margin:0;padding:14px 18px;font-size:14px;color:var(--muted)}
 .row-line{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px;border-bottom:1px solid var(--line);color:var(--ink)}
 .row-line:last-child{border-bottom:0}
+.row-line.static{cursor:default}.row-line.static:hover{background:none}
 .row-line:hover{background:var(--soft)}
 .row-line:focus-visible{outline:2px solid var(--cyan-d);outline-offset:-2px}
 .row-line .grow{flex:1;min-width:0}.row-line b{display:block;font-size:15px}

@@ -78,7 +78,7 @@ export default function App() {
     );
   }
 
-  const APP_TABS: Tab[] = ["home", "student", "history", "patient", "consults", "doctor", "admin"];
+  const APP_TABS: Tab[] = ["home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
   if (user && APP_TABS.includes(tab)) {
     const items: { t: Tab; label: string; icon: string }[] = isLearner
       ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "student", label: tr(language, "nav_sim"), icon: "ward" }, { t: "history", label: tr(language, "nav_learn"), icon: "book" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }]
@@ -133,6 +133,8 @@ export default function App() {
               {tab === "consults" && user.role === "patient" && <MyConsultations />}
               {tab === "doctor" && user.role === "doctor" && <Doctor user={user} />}
               {tab === "admin" && user.role === "admin" && <Admin />}
+              {tab === "privacy" && <Privacy user={user} onDeleted={() => { setUser(null); setTab("landing"); }} />}
+              {tab === "terms" && <Terms />}
             </ErrorBoundary>
           </main>
         </div>

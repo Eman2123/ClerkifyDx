@@ -48,28 +48,32 @@ export function MyConsultations() {
   useEffect(() => { load(); }, []);
 
   return (
-    <section className="panel narrow">
-      <h2>My consultations</h2>
+    <section className="dash">
+      <header className="dash-head"><div><p className="dash-date">Outpatient reception</p><h1>My consultations</h1></div></header>
       {error && <p className="error">{error}</p>}
-      {list.length === 0 && <p className="muted">No consultations yet.</p>}
-      <ul className="plain">
+      {list.length === 0 && <div className="sheet" style={{ marginTop: 20 }}><p className="muted pad">No consultations yet. Finish an intake, then choose a verified doctor to share your summary with.</p></div>}
+      <div className="reqs" style={{ marginTop: 20 }}>
         {list.map((c) => (
-          <li key={c.id}>
-            <b>{c.doctorName}</b> {c.specialty && <span className="muted">· {c.specialty}</span>} <span className={`tag ${c.status}`}>{c.status}</span>
-            {c.status === "requested" && <p className="muted">Waiting for the doctor. No doctor has reviewed your case yet.</p>}
-            {c.doctorNote && <p><b>Doctor's note:</b> {c.doctorNote}</p>}
-            {(c.status === "accepted" || c.status === "completed") && (
-              <>
+          <article key={c.id} className={`req st-${c.status}`}>
+            <header>
+              <div><b>{c.doctorName}</b>{c.specialty && <span className="muted"> · {c.specialty}</span>}
+                {c.status === "requested" && <p className="muted">Waiting for the doctor. No doctor has reviewed your case yet.</p>}
+                {c.doctorNote && <p><b>Doctor's note:</b> {c.doctorNote}</p>}
+              </div>
+              <span className={`tag ${c.status}`}>{c.status}</span>
+            </header>
+            <div className="row">
+              {(c.status === "accepted" || c.status === "completed") && (
                 <button className="secondary" onClick={() => setChatId(chatId === c.id ? null : c.id)}>{chatId === c.id ? "Hide chat" : "Open chat"}</button>
-                {chatId === c.id && <ConsultChat id={c.id} status={c.status} />}
-              </>
-            )}
-            {(c.status === "requested" || c.status === "accepted") && (
-              <button className="secondary" onClick={() => api.cancelConsult(c.id).then(load)}>Cancel</button>
-            )}
-          </li>
+              )}
+              {(c.status === "requested" || c.status === "accepted") && (
+                <button className="secondary" onClick={() => api.cancelConsult(c.id).then(load)}>Cancel</button>
+              )}
+            </div>
+            {chatId === c.id && <ConsultChat id={c.id} status={c.status} />}
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
