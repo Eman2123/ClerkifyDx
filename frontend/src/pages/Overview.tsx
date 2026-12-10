@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, type PlatformStats } from "../api";
+
+const TYPES = [
+  { key: "students", label: "Medical students", c: "var(--brand)" },
+  { key: "interns", label: "Intern doctors", c: "var(--cyan-d)" },
+  { key: "patients", label: "Patients", c: "#2F9E78" },
+  { key: "doctors", label: "Doctors", c: "#B7791F" },
+] as const;
 
 /** Platform totals. Shown to admins and to the read-only viewer role. Contains no personal data. */
 export default function Overview({ viewerOnly = false }: { viewerOnly?: boolean }) {
@@ -7,56 +14,95 @@ export default function Overview({ viewerOnly = false }: { viewerOnly?: boolean 
   const [error, setError] = useState("");
   useEffect(() => { api.adminStats().then(setS).catch((e: Error) => setError(e.message)); }, []);
 
+  // Fill every one of the last 14 days so quiet days show as empty bars instead of disappearing.
+  const days = useMemo(() => {
+    if (!s) return [];
+    const map = new Map(s.daily.map((d) => [d.date, d.count]));
+    return Array.from({ length: 14 }, (_, i) => {
+      const dt = new Date(Date.now() - (13 - i) * 86_400_000);
+      const key = dt.toISOString().slice(0, 10);
+      return { key, day: dt.getUTCDate(), count: map.get(key) ?? 0, first: i === 0 || dt.getUTCDate() === 1, month: dt.toLocaleString("en", { month: "short", timeZone: "UTC" }) };
+    });
+  }, [s]);
+
   if (error) return <div className="dash"><p className="error" role="alert">{error}</p></div>;
   if (!s) return <div className="dash"><p className="muted">Loading totals…</p></div>;
-  const peak = Math.max(1, ...s.daily.map((d) => d.count));
-  const mix: [string, number][] = [["Students", s.users.students], ["Intern doctors", s.users.interns], ["Patients", s.users.patients], ["Doctors", s.users.doctors]];
+
+  const total = s.users.total;
+  const top = Math.max(4, ...days.map((d) => d.count));
+  const ticks = [top, Math.round(top / 2), 0];
+  const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
+
   return (
-    <div className="dash">
+    <div className="dash ov">
       <div className="dash-head">
         <div>
           <h1>Platform overview</h1>
-          <p className="muted">{viewerOnly ? "Read-only totals. No personal or clinical data is shown here." : "Totals across the whole platform."}</p>
+          <p className="muted">{viewerOnly ? "Read-only view. Totals only, with no personal or clinical data." : "Totals across the whole platform."}</p>
+        </div>
+        {viewerOnly && <span className="ov-badge">Read-only</span>}
+      </div>
+
+      <div className="ov-top">
+        <section className="ov-hero" aria-label="Total users">
+          <span className="ov-lab">Total users</span>
+          <b className="ov-big">{total}</b>
+          <span className="ov-sub">{s.newLast7} joined in the last 7 days</span>
+          <div className="ov-split" role="img" aria-label="Users by type">
+            {total > 0 && TYPES.map((t) => s.users[t.key] > 0 && <i key={t.key} style={{ flex: s.users[t.key], background: t.c }} />)}
+          </div>
+        </section>
+        <div className="ov-grid">
+          <div className="ov-stat"><span>New in 30 days</span><b>{s.newLast30}</b></div>
+          <div className="ov-stat"><span>Verified doctors</span><b>{s.doctorsVerified}</b></div>
+          <div className="ov-stat"><span>Doctors waiting for review</span><b>{s.doctorsPending}</b></div>
+          <div className="ov-stat"><span>Consultations</span><b>{s.consultations}</b></div>
         </div>
       </div>
-      <div className="band">
-        <div><b className="num">{s.users.total}</b><span>Total users</span></div>
-        <div><b className="num">{s.newLast7}</b><span>New in 7 days</span></div>
-        <div><b className="num">{s.newLast30}</b><span>New in 30 days</span></div>
-        <div><b className="num">{s.doctorsVerified}</b><span>Verified doctors</span></div>
-        <div><b className="num">{s.doctorsPending}</b><span>Doctors waiting</span></div>
-      </div>
-      <div className="band">
-        <div><b className="num">{s.simulations}</b><span>Simulation cases started</span></div>
-        <div><b className="num">{s.intakes}</b><span>Patient intakes</span></div>
-        <div><b className="num">{s.consultations}</b><span>Consultations</span></div>
-      </div>
-      <div className="sheet">
-        <h2>Users by type</h2>
-        {mix.map(([l, v]) => (
-          <div className="row-line" key={l}>
-            <span style={{ flex: 1 }}>{l}</span>
-            <div style={{ flex: 2, height: 8, borderRadius: 4, background: "var(--soft)", overflow: "hidden" }}>
-              <div style={{ width: `${s.users.total ? (v / s.users.total) * 100 : 0}%`, height: "100%", background: "var(--brand)" }} />
+
+      <div className="ov-cols">
+        <section className="sheet" aria-labelledby="ov-h1">
+          <h2 id="ov-h1">Sign-ups, last 14 days</h2>
+          <div className="ov-chart" role="img" aria-label={`Daily sign-ups. ${s.newLast30} in the last 30 days.`}>
+            <div className="ov-y">{ticks.map((t) => <span key={t}>{t}</span>)}</div>
+            <div className="ov-plot">
+              <div className="ov-lines"><i /><i /><i /></div>
+              <div className="ov-bars">
+                {days.map((d) => (
+                  <div key={d.key} className="ov-col" title={`${d.month} ${d.day}: ${d.count}`}>
+                    <div className="ov-bar" style={{ height: `${(d.count / top) * 100}%`, minHeight: d.count ? 4 : 0 }} />
+                    <span className="ov-x">{d.first ? `${d.month} ${d.day}` : d.day}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <b style={{ width: 40, textAlign: "right" }}>{v}</b>
           </div>
-        ))}
-      </div>
-      <div className="sheet">
-        <h2>Sign-ups, last 14 days</h2>
-        {s.daily.length === 0 ? <p className="muted">No sign-ups in this period yet.</p> : (
-          <div role="img" aria-label="Daily sign-ups" style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 120, paddingTop: 8 }}>
-            {s.daily.map((d) => (
-              <div key={d.date} title={`${d.date}: ${d.count}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, justifyContent: "flex-end", height: "100%" }}>
-                <span style={{ fontSize: 11, fontWeight: 700 }}>{d.count}</span>
-                <div style={{ width: "100%", height: `${(d.count / peak) * 80}%`, minHeight: 3, background: "var(--brand)", borderRadius: 2 }} />
-                <span style={{ fontSize: 10, color: "var(--muted)" }}>{d.date.slice(8)}</span>
+          {s.newLast30 === 0 && <p className="ov-empty">No sign-ups yet. They appear here as people join.</p>}
+        </section>
+
+        <section className="sheet" aria-labelledby="ov-h2">
+          <h2 id="ov-h2">Who is using it</h2>
+          <div className="ov-types">
+            {TYPES.map((t) => (
+              <div key={t.key} className="ov-type">
+                <span className="ov-sw" style={{ background: t.c }} aria-hidden="true" />
+                <span className="ov-tl">{t.label}</span>
+                <b>{s.users[t.key]}</b>
+                <small>{pct(s.users[t.key])}%</small>
               </div>
             ))}
           </div>
-        )}
+        </section>
       </div>
+
+      <section className="sheet" aria-labelledby="ov-h3">
+        <h2 id="ov-h3">Activity so far</h2>
+        <div className="ov-act">
+          <div><b>{s.simulations}</b><span>Simulation cases started</span></div>
+          <div><b>{s.intakes}</b><span>Patient intakes completed or started</span></div>
+          <div><b>{s.consultations}</b><span>Consultations requested</span></div>
+        </div>
+      </section>
     </div>
   );
 }
