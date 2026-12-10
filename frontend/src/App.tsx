@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type Language, type User } from "./api";
 import Student from "./pages/Student";
 import Patient from "./pages/Patient";
@@ -6,6 +6,9 @@ import History from "./pages/History";
 import Auth, { type AuthMode } from "./pages/Auth";
 import Overview from "./pages/Overview";
 import Users from "./pages/Users";
+import Feedback from "./pages/Feedback";
+import AdminFeedback from "./pages/AdminFeedback";
+import Tour, { hasTour, tourKey } from "./Tour";
 import Audit from "./pages/Audit";
 import Admin from "./pages/Admin";
 import Doctor from "./pages/Doctor";
@@ -17,7 +20,7 @@ import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, initials, useThem
 import { Icon } from "./icons";
 import { PatientHome, StudentHome } from "./pages/Home";
 
-type Tab = "landing" | "users" | "audit" | "overview" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
+type Tab = "landing" | "feedback" | "fbadmin" | "users" | "audit" | "overview" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -31,6 +34,18 @@ export default function App() {
   const [authToken, setAuthToken] = useState<string | undefined>(undefined);
 
   const isLearner = user?.role === "student" || user?.role === "intern";
+  const [tour, setTour] = useState(false);
+  const fromTab = useRef<string>("home"); // the page the user was on before opening feedback
+  useEffect(() => { if (tab !== "feedback") fromTab.current = tab; }, [tab]);
+  // First visit: show the welcome tour once per account on this device. It can be replayed from the menu.
+  useEffect(() => {
+    if (!user || !hasTour(user.role)) return;
+    try { if (!localStorage.getItem(tourKey(user.id))) setTour(true); } catch { /* storage blocked: skip the auto tour */ }
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeTour = () => {
+    setTour(false);
+    try { if (user) localStorage.setItem(tourKey(user.id), "1"); } catch { /* ignore */ }
+  };
 
   function enter(u: User) {
     setUser(u);
@@ -81,7 +96,7 @@ export default function App() {
     );
   }
 
-  const APP_TABS: Tab[] = ["users", "audit", "overview", "home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
+  const APP_TABS: Tab[] = ["feedback", "fbadmin", "users", "audit", "overview", "home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
   if (user && APP_TABS.includes(tab)) {
     const items: { t: Tab; label: string; icon: string }[] = isLearner
       ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "student", label: tr(language, "nav_sim"), icon: "ward" }, { t: "history", label: tr(language, "nav_learn"), icon: "book" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }]
@@ -91,10 +106,10 @@ export default function App() {
           ? [{ t: "doctor", label: "Consultation requests", icon: "steth" }]
           : user.role === "viewer"
             ? [{ t: "overview", label: "Platform overview", icon: "home" }]
-            : [{ t: "overview", label: "Platform overview", icon: "home" }, { t: "admin", label: "Doctor verification", icon: "shield" }, { t: "users", label: "Users", icon: "users" }, { t: "audit", label: "Activity log", icon: "book" }];
+            : [{ t: "overview", label: "Platform overview", icon: "home" }, { t: "admin", label: "Doctor verification", icon: "shield" }, { t: "users", label: "Users", icon: "users" }, { t: "fbadmin", label: "Feedback", icon: "chat" }, { t: "audit", label: "Activity log", icon: "book" }];
     const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : user.role === "viewer" ? "Reporting" : "Medical directorate";
     const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : user.role === "viewer" ? "Viewer (read-only)" : "Patient";
-    const pageTitle = tab === "privacy" ? "Privacy and account" : tab === "terms" ? "Terms of use" : items.find((i) => i.t === tab)?.label ?? "Dashboard";
+    const pageTitle = tab === "feedback" ? "Send feedback" : tab === "privacy" ? "Privacy and account" : tab === "terms" ? "Terms of use" : items.find((i) => i.t === tab)?.label ?? "Dashboard";
     const item = (i: { t: Tab; label: string; icon: string }, cls: string) => (
       <button key={i.t} className={`${cls} ${tab === i.t ? "on" : ""}`} aria-current={tab === i.t ? "page" : undefined} onClick={() => { setTab(i.t); window.scrollTo(0, 0); }}>
         <Icon name={i.icon} size={19} /><span>{i.label}</span>
@@ -108,6 +123,8 @@ export default function App() {
           <p className="side-dept"><i aria-hidden="true" />{dept}</p>
           <nav aria-label="Main">{items.map((i) => item(i, "side-link"))}</nav>
           <div className="side-foot">
+            {user.role !== "admin" && user.role !== "viewer" && <button className="side-link" onClick={() => setTour(true)}><Icon name="book" size={18} /><span>Quick tour</span></button>}
+            {user.role !== "admin" && user.role !== "viewer" && <button className="side-link" onClick={() => { setTab("feedback"); window.scrollTo(0, 0); }}><Icon name="chat" size={18} /><span>Send feedback</span></button>}
             <button className="side-link" onClick={() => { setTab("privacy"); window.scrollTo(0, 0); }}><Icon name="lock" size={18} /><span>Privacy and account</span></button>
             <button className="side-link" onClick={logout}><Icon name="out" size={18} /><span>Log out</span></button>
           </div>
@@ -125,8 +142,9 @@ export default function App() {
             </div>
             <ThemeToggle theme={theme} onChange={setTheme} />
             <span className="top-sep" aria-hidden="true" />
-            <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} roleLine={roleLine} /></div>
+            <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} roleLine={roleLine} onTour={hasTour(user.role) ? () => setTour(true) : undefined} onFeedback={hasTour(user.role) ? () => setTab("feedback") : undefined} /></div>
           </div>
+          {tour && <Tour role={user.role} onClose={closeTour} />}
           {mock && <div className="banner">Demo mode: AI service key not set, AI replies are placeholders.</div>}
           {user.role === "doctor" && !user.verified && <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>}
           <main id="main" tabIndex={-1} className="shell-content">
@@ -141,6 +159,8 @@ export default function App() {
               {tab === "overview" && (user.role === "admin" || user.role === "viewer") && <Overview viewerOnly={user.role === "viewer"} />}
               {tab === "admin" && user.role === "admin" && <Admin />}
               {tab === "users" && user.role === "admin" && <Users />}
+              {tab === "fbadmin" && user.role === "admin" && <AdminFeedback />}
+              {tab === "feedback" && hasTour(user.role) && <Feedback page={fromTab.current} />}
               {tab === "audit" && user.role === "admin" && <Audit />}
               {tab === "privacy" && <Privacy user={user} onDeleted={() => { setUser(null); setTab("landing"); }} />}
               {tab === "terms" && <Terms />}

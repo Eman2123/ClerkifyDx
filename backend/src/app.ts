@@ -17,7 +17,8 @@ import {
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
 import { removeDemo, seedDemo } from "./demo.js";
-import { initDb, query, queryOne } from "./db.js";
+import { exec, initDb, query, queryOne } from "./db.js";
+import { newId } from "./store.js";
 import { allUsersForExport, createViewer, forceSignOut, listUsers, setSuspended, usersCsv } from "./admin.js";
 import { PgStore } from "./ratestore.js";
 
@@ -373,6 +374,44 @@ app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res)
     consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
     daily: series.map((s) => ({ date: s.d, count: Number(s.c) })),
   });
+}));
+
+const feedbackLimit = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false, store: new PgStore("feedback:"), passOnStoreError: true });
+
+/** Any signed-in user can send feedback. Kept even if the account is later deleted (the link to the user is dropped). */
+app.post("/api/feedback", requireAuth("student", "intern", "patient", "doctor"), feedbackLimit, ah(async (req, res) => {
+  const b = z.object({
+    rating: z.number().int().min(1).max(5).optional(),
+    category: z.enum(["idea", "problem", "praise", "other"]),
+    message: z.string().trim().min(5, "Please write at least a few words.").max(1500),
+    page: z.string().max(40).optional(),
+  }).parse(req.body);
+  await exec("INSERT INTO feedback (id,user_id,role,rating,category,message,page,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,'new',$8)", [
+    newId(), req.user!.id, req.user!.role, b.rating ?? null, b.category, b.message, b.page ?? null, Date.now(),
+  ]);
+  res.json({ ok: true });
+}));
+
+app.get("/api/admin/feedback", requireAuth("admin"), ah(async (req, res) => {
+  const status = z.enum(["new", "done", "all"]).default("new").parse(req.query.status ?? "new");
+  const rows = await query(
+    `SELECT f.id,f.role,f.rating,f.category,f.message,f.page,f.status,f.created_at,u.name AS user_name,u.email AS user_email
+     FROM feedback f LEFT JOIN users u ON u.id = f.user_id ${status === "all" ? "" : "WHERE f.status = $1"} ORDER BY f.created_at DESC LIMIT 300`,
+    status === "all" ? [] : [status]);
+  const counts = await query<{ status: string; c: string }>("SELECT status, COUNT(*) AS c FROM feedback GROUP BY status");
+  const avg = await queryOne<{ a: string | null }>("SELECT AVG(rating) AS a FROM feedback WHERE rating IS NOT NULL");
+  res.json({
+    items: rows.map((r: any) => ({ id: r.id, role: r.role, rating: r.rating, category: r.category, message: r.message, page: r.page, status: r.status, createdAt: Number(r.created_at), userName: r.user_name, userEmail: r.user_email })),
+    newCount: Number(counts.find((c) => c.status === "new")?.c ?? 0), doneCount: Number(counts.find((c) => c.status === "done")?.c ?? 0),
+    averageRating: avg?.a == null ? null : Math.round(Number(avg.a) * 10) / 10,
+  });
+}));
+
+app.post("/api/admin/feedback/:id/status", requireAuth("admin"), ah(async (req, res) => {
+  const { status } = z.object({ status: z.enum(["new", "done"]) }).parse(req.body);
+  await exec("UPDATE feedback SET status = $1 WHERE id = $2", [status, req.params.id]);
+  await audit("admin_feedback_" + status, req.user!.id, ctxOf(req), req.params.id);
+  res.json({ ok: true });
 }));
 
 const adminRes = (r: string, res: express.Response) =>

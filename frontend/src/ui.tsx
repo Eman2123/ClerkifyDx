@@ -97,7 +97,7 @@ export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: T
   );
 }
 
-export function UserMenu({ user, onLogout, onPrivacy, roleLine }: { user: User; onLogout: () => void; onPrivacy?: () => void; roleLine?: string }) {
+export function UserMenu({ user, onLogout, onPrivacy, roleLine, onFeedback, onTour }: { user: User; onLogout: () => void; onPrivacy?: () => void; roleLine?: string; onFeedback?: () => void; onTour?: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -129,6 +129,8 @@ export function UserMenu({ user, onLogout, onPrivacy, roleLine }: { user: User; 
               <span className={`role role-${user.role}`}>{user.role}</span>
             </div>
           </div>
+          {onTour && <button type="button" role="menuitem" className="secondary" onClick={() => { setOpen(false); onTour(); }}>Quick tour</button>}
+          {onFeedback && <button type="button" role="menuitem" className="secondary" onClick={() => { setOpen(false); onFeedback(); }}>Send feedback</button>}
           {onPrivacy && <button type="button" role="menuitem" className="secondary" onClick={() => { setOpen(false); onPrivacy(); }}>Privacy and account</button>}
           <button type="button" role="menuitem" className="secondary" onClick={onLogout}>Log out</button>
         </div>

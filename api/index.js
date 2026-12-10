@@ -43336,6 +43336,18 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_log(created_at DESC);
+CREATE TABLE IF NOT EXISTS feedback (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  role TEXT NOT NULL,
+  rating INTEGER CHECK (rating BETWEEN 1 AND 5),
+  category TEXT NOT NULL CHECK (category IN ('idea','problem','praise','other')),
+  message TEXT NOT NULL,
+  page TEXT,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','done')),
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback(status, created_at DESC);
 CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
   hits INTEGER NOT NULL,
@@ -46435,6 +46447,48 @@ app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res)
     consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
     daily: series.map((s) => ({ date: s.d, count: Number(s.c) }))
   });
+}));
+var feedbackLimit = rate_limit_default({ windowMs: 60 * 6e4, limit: 10, standardHeaders: true, legacyHeaders: false, store: new PgStore("feedback:"), passOnStoreError: true });
+app.post("/api/feedback", requireAuth("student", "intern", "patient", "doctor"), feedbackLimit, ah(async (req, res) => {
+  const b = external_exports.object({
+    rating: external_exports.number().int().min(1).max(5).optional(),
+    category: external_exports.enum(["idea", "problem", "praise", "other"]),
+    message: external_exports.string().trim().min(5, "Please write at least a few words.").max(1500),
+    page: external_exports.string().max(40).optional()
+  }).parse(req.body);
+  await exec("INSERT INTO feedback (id,user_id,role,rating,category,message,page,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,'new',$8)", [
+    newId(),
+    req.user.id,
+    req.user.role,
+    b.rating ?? null,
+    b.category,
+    b.message,
+    b.page ?? null,
+    Date.now()
+  ]);
+  res.json({ ok: true });
+}));
+app.get("/api/admin/feedback", requireAuth("admin"), ah(async (req, res) => {
+  const status = external_exports.enum(["new", "done", "all"]).default("new").parse(req.query.status ?? "new");
+  const rows = await query(
+    `SELECT f.id,f.role,f.rating,f.category,f.message,f.page,f.status,f.created_at,u.name AS user_name,u.email AS user_email
+     FROM feedback f LEFT JOIN users u ON u.id = f.user_id ${status === "all" ? "" : "WHERE f.status = $1"} ORDER BY f.created_at DESC LIMIT 300`,
+    status === "all" ? [] : [status]
+  );
+  const counts = await query("SELECT status, COUNT(*) AS c FROM feedback GROUP BY status");
+  const avg = await queryOne("SELECT AVG(rating) AS a FROM feedback WHERE rating IS NOT NULL");
+  res.json({
+    items: rows.map((r) => ({ id: r.id, role: r.role, rating: r.rating, category: r.category, message: r.message, page: r.page, status: r.status, createdAt: Number(r.created_at), userName: r.user_name, userEmail: r.user_email })),
+    newCount: Number(counts.find((c) => c.status === "new")?.c ?? 0),
+    doneCount: Number(counts.find((c) => c.status === "done")?.c ?? 0),
+    averageRating: avg?.a == null ? null : Math.round(Number(avg.a) * 10) / 10
+  });
+}));
+app.post("/api/admin/feedback/:id/status", requireAuth("admin"), ah(async (req, res) => {
+  const { status } = external_exports.object({ status: external_exports.enum(["new", "done"]) }).parse(req.body);
+  await exec("UPDATE feedback SET status = $1 WHERE id = $2", [status, req.params.id]);
+  await audit("admin_feedback_" + status, req.user.id, ctxOf(req), req.params.id);
+  res.json({ ok: true });
 }));
 var adminRes = (r, res) => r === "ok" ? res.json({ ok: true }) : res.status(r === "not_found" ? 404 : 400).json({ error: r === "self" ? "You cannot do this to your own account." : r === "protected" ? "Administrator accounts cannot be changed here." : "User not found" });
 app.get("/api/admin/users", requireAuth("admin"), ah(async (req, res) => {

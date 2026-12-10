@@ -216,3 +216,61 @@
 .adm-vdone code{display:block;padding:12px 14px;border:1px dashed var(--line);border-radius:6px;background:var(--soft);font-size:14px;line-height:1.7;user-select:all;word-break:break-all}
 .adm-ip{width:120px;text-align:right}.adm-when{width:130px;text-align:right;white-space:nowrap}
 @media(max-width:860px){.adm-role,.adm-state,.adm-last{width:auto}.adm-acts{margin-left:50px;width:100%}.adm-ip{display:none}.adm-when{width:auto}}
+
+/* ============ Feedback ============ */
+.fb{max-width:720px}
+.fb-form{padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.fb-form fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fb-form legend{padding:0;margin-bottom:8px;font-weight:700;font-size:15px}
+.fb-stars{display:flex;align-items:center;gap:4px}
+.fb-stars button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:6px;color:#9BAAC9}
+.fb-stars button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.fb-stars button.on{color:#D99A00}.fb-stars button.on svg{fill:currentColor}
+.fb-stars button:hover{background:var(--soft)}.fb-stars button:focus-visible{outline:2px solid var(--cyan-d);outline-offset:1px}
+.fb-stars .muted{margin-left:10px;font-size:14px}
+.fb-cats{display:flex;gap:8px;flex-wrap:wrap}
+.fb-cats button{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.fb-cats button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fb-form label{display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:15px}
+.fb-form textarea{font-weight:400;min-height:140px;resize:vertical}
+.fb-note{margin:-6px 0 0;font-size:13.5px}
+.fb-form>button{align-self:flex-start;min-width:160px}
+.fb-done{padding:32px 24px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.fb-done h1{margin:0}.fb-done p{margin:0 0 6px;color:var(--muted)}
+.fb-item{padding:16px 18px;border-bottom:1px solid var(--line)}.fb-item:last-child{border-bottom:0}
+.fb-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb-date{margin-left:auto}
+.fb-cat{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:5px;background:var(--tint);color:var(--brand-d)}
+.fb-cat.c-problem{background:var(--danger-bg);color:var(--danger)}.fb-cat.c-praise{background:#DDF5EA;color:#0E6B45}
+[data-theme=dark] .fb-cat{color:var(--cyan)}[data-theme=dark] .fb-cat.c-problem{color:#FF9B93}[data-theme=dark] .fb-cat.c-praise{background:#0E3A2A;color:#7BE3B4}
+.fb-rate{color:#D99A00;font-size:14px;letter-spacing:1px}.fb-rate i{font-style:normal;color:var(--line)}
+.fb-item p{margin:10px 0;line-height:1.55;white-space:pre-wrap}
+.fb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fb-foot .secondary{min-height:36px;padding:0 14px;font-size:13.5px;margin-left:auto}
+
+/* ============ Welcome tour ============ */
+.tour-back{position:fixed;inset:0;z-index:100;background:rgba(6,16,38,.62);display:grid;place-items:center;padding:16px}
+.tour{position:relative;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:8px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;outline:0}
+.tour-skip{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;z-index:1;font-size:13.5px;font-weight:700;color:var(--muted);padding:6px 8px;border-radius:5px}
+.tour-skip:hover{background:var(--soft)}.tour-skip:focus-visible,.tour-nav button:focus-visible{outline:2px solid var(--cyan-d);outline-offset:2px}
+.tour-vis{background:linear-gradient(180deg,var(--tint),var(--soft));padding:44px 28px 26px;display:grid;place-items:center;min-height:210px;border-bottom:1px solid var(--line)}
+.tour-text{padding:22px 28px 6px}.tour-text small{font-weight:700;font-size:13px;color:var(--muted)}
+.tour-text h2{margin:4px 0 8px;font-size:1.4rem;font-weight:800}.tour-text p{margin:0;font-size:15.5px;line-height:1.6;color:var(--muted);min-height:76px}
+.tour-nav{display:flex;align-items:center;gap:10px;padding:14px 28px 22px}
+.tour-dots{display:flex;gap:6px;margin-right:auto}.tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tour-dots i.on{background:var(--brand);width:22px;border-radius:4px}
+[data-theme=dark] .tour-dots i.on{background:var(--cyan)}
+.tour-nav button{min-width:92px;min-height:44px}
+.tv-card{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:9px;font-size:14px;text-align:left}
+.tv-card small{color:var(--muted);font-size:12.5px}.tv-card p{margin:0;line-height:1.5}
+.tv-b{align-self:flex-start;max-width:86%;padding:8px 12px;border-radius:10px 10px 10px 3px;background:var(--soft);border:1px solid var(--line);line-height:1.45}
+.tv-b.me{align-self:flex-end;background:var(--brand);color:#fff;border-color:var(--brand);border-radius:10px 10px 3px 10px}
+.tv-chips{display:flex;flex-wrap:wrap;gap:6px}.tv-chips span{padding:5px 10px;border-radius:5px;background:var(--tint);font-weight:600;font-size:12.5px}
+.tv-chips span.done{background:#DDF5EA;color:#0E6B45}[data-theme=dark] .tv-chips span.done{background:#0E3A2A;color:#7BE3B4}
+.tv-note{padding:8px 10px;border-left:4px solid var(--cyan-d);background:var(--tint);line-height:1.45}
+.tv-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.tv-row b.bad{color:var(--danger)}.tv-row b.ok{color:#1E9E6A}.tv-row b.warn{color:#B27800}
+.tv-line{height:8px;border-radius:4px;background:var(--line)}.tv-line.s{width:60%}
+.tv-fb{display:flex;gap:6px;flex-wrap:wrap}.tv-fb i{font-style:normal;padding:4px 9px;border-radius:5px;background:var(--tint);font-size:12px;font-weight:700}
+.tv-btn{align-self:flex-start;padding:8px 14px;border-radius:6px;background:var(--brand);color:#fff;font-weight:700}
+.tv-warn{border-color:#F3C6C2;background:var(--danger-bg)}.tv-warn b{color:var(--danger)}
+@media(max-width:560px){.tour-vis{padding:40px 16px 20px;min-height:180px}.tour-text,.tour-nav{padding-left:20px;padding-right:20px}.tour-nav button{min-width:78px}}

@@ -51,6 +51,10 @@ export type AdminUser = {
   suspended: boolean; createdAt: number; lastLogin: number | null;
 };
 export type AuditEvent = { id: number; user_id: string | null; user_email: string | null; event: string; detail: string | null; ip: string | null; created_at: number };
+export type FeedbackItem = {
+  id: string; role: Role; rating: number | null; category: "idea" | "problem" | "praise" | "other"; message: string;
+  page: string | null; status: "new" | "done"; createdAt: number; userName: string | null; userEmail: string | null;
+};
 export type PlatformStats = {
   users: { students: number; interns: number; patients: number; doctors: number; total: number };
   doctorsVerified: number; doctorsPending: number; newLast7: number; newLast30: number;
@@ -132,6 +136,9 @@ export const api = {
   signOutUser: (id: string) => post<{ ok: boolean }>(`/admin/users/${id}/signout`, {}),
   createViewer: (b: { email: string; name: string }) => post<{ id: string; email: string; password: string }>("/admin/viewers", b),
   adminAudit: () => request<{ events: AuditEvent[] }>("/admin/audit?limit=200"),
+  sendFeedback: (b: { rating?: number; category: string; message: string; page?: string }) => post<{ ok: boolean }>("/feedback", b),
+  adminFeedback: (status: "new" | "done" | "all") => request<{ items: FeedbackItem[]; newCount: number; doneCount: number; averageRating: number | null }>(`/admin/feedback?status=${status}`),
+  setFeedbackStatus: (id: string, status: "new" | "done") => post<{ ok: boolean }>(`/admin/feedback/${id}/status`, { status }),
   adminStats: () => request<PlatformStats>("/admin/stats"),
   adminDoctors: (status = "pending") => request<{ doctors: PendingDoctor[] }>(`/admin/doctors?status=${status}`),
   reviewDoctor: (userId: string, approve: boolean) => post<{ ok: boolean }>(`/admin/doctors/${userId}/review`, { approve }),
