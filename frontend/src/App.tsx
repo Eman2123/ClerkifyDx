@@ -92,6 +92,7 @@ export default function App() {
             : [{ t: "overview", label: "Platform overview", icon: "home" }, { t: "admin", label: "Doctor verification", icon: "shield" }];
     const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : user.role === "viewer" ? "Reporting" : "Medical directorate";
     const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : user.role === "viewer" ? "Viewer (read-only)" : "Patient";
+    const pageTitle = tab === "privacy" ? "Privacy and account" : tab === "terms" ? "Terms of use" : items.find((i) => i.t === tab)?.label ?? "Dashboard";
     const item = (i: { t: Tab; label: string; icon: string }, cls: string) => (
       <button key={i.t} className={`${cls} ${tab === i.t ? "on" : ""}`} aria-current={tab === i.t ? "page" : undefined} onClick={() => { setTab(i.t); window.scrollTo(0, 0); }}>
         <Icon name={i.icon} size={19} /><span>{i.label}</span>
@@ -102,13 +103,9 @@ export default function App() {
         <a className="skip" href="#main">Skip to content</a>
         <aside className="side">
           <button className="side-logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
-          <p className="side-dept">{dept}</p>
+          <p className="side-dept"><i aria-hidden="true" />{dept}</p>
           <nav aria-label="Main">{items.map((i) => item(i, "side-link"))}</nav>
           <div className="side-foot">
-            <div className="side-user">
-              <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
-              <div><b>{user.name}</b><small>{roleLine}</small></div>
-            </div>
             <button className="side-link" onClick={() => { setTab("privacy"); window.scrollTo(0, 0); }}><Icon name="lock" size={18} /><span>Privacy and account</span></button>
             <button className="side-link" onClick={logout}><Icon name="out" size={18} /><span>Log out</span></button>
           </div>
@@ -116,13 +113,17 @@ export default function App() {
         <div className="shell-main">
           <div className="topbar">
             <button className="top-logo" onClick={home} aria-label="ClerkifyDx home"><Logo /><Wordmark /></button>
-            <span className="top-tag">Nigeria&rsquo;s First Digital Teaching Hospital</span>
+            <div className="top-crumb">
+              <span>{dept}</span>
+              <h2>{pageTitle}</h2>
+            </div>
             <div className="lang" role="group" aria-label="Language">
               <button aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button>
               <button aria-pressed={language === "pcm"} onClick={() => setLanguage("pcm")}>Pidgin</button>
             </div>
             <ThemeToggle theme={theme} onChange={setTheme} />
-            <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} /></div>
+            <span className="top-sep" aria-hidden="true" />
+            <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} roleLine={roleLine} /></div>
           </div>
           {mock && <div className="banner">Demo mode: AI service key not set, AI replies are placeholders.</div>}
           {user.role === "doctor" && !user.verified && <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>}

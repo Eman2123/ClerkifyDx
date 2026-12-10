@@ -21,7 +21,7 @@
 .topbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;background:var(--card);border-bottom:1px solid var(--line)}
 .top-logo{display:none}.top-logo .wm{color:var(--ink)}
 .top-tag{margin-right:auto;font-size:13px;font-weight:600;color:var(--muted)}
-.top-user{display:none}
+.top-user{display:block}
 .shell .banner{margin:0;width:100%;max-width:none;border-radius:0}
 .shell-content{width:100%;max-width:1140px;margin:0 auto;padding:28px 28px 56px;flex:1}
 .tabbar{display:none}
@@ -169,3 +169,25 @@
 .ov-act span{font-size:14px;color:var(--muted)}
 @media(max-width:1000px){.ov-top,.ov-cols{grid-template-columns:1fr}}
 @media(max-width:560px){.ov-big{font-size:3.4rem}.ov-grid{gap:12px}.ov-stat{padding:14px 16px}.ov-act{grid-template-columns:1fr}.ov-act>div+div{border-left:0;border-top:1px solid var(--line)}.ov-bars{gap:3px}.ov-col:not(:nth-child(3n+1)) .ov-x{visibility:hidden}.ov-col .ov-x{overflow:visible}}
+
+/* ============ Header and sidebar polish ============ */
+.topbar{height:64px;padding:0 28px;gap:14px}
+.top-crumb{margin-right:auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.top-crumb span{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.top-crumb h2{margin:0;font-size:1.12rem;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sep{width:1px;height:28px;background:var(--line);flex:none}
+.topbar .uchip{padding:4px 12px 4px 4px;border-radius:8px}
+.topbar .uchip .uname{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
+.topbar .uchip .uname b{font-size:13.5px;font-weight:700}
+.topbar .uchip .uname small{font-size:12px;font-weight:500;color:var(--muted)}
+.topbar .uchip .avatar{width:34px;height:34px;border-radius:6px}
+.side-dept{display:flex;align-items:center;gap:8px;margin:24px 10px 10px;font-size:12.5px;font-weight:700;color:#A9BEEA}
+.side-dept i{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none}
+.side-foot{padding-top:10px}
+@media(max-width:860px){
+  .top-crumb,.top-sep{display:none}
+  .topbar{height:56px;padding:0 14px;gap:8px}
+  .topbar .uchip .uname{display:none}
+  .topbar .uchip{padding:3px;border-radius:50%}
+  .topbar .uchip .avatar{border-radius:50%;width:32px;height:32px}
+}

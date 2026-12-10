@@ -97,7 +97,7 @@ export function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (t: T
   );
 }
 
-export function UserMenu({ user, onLogout, onPrivacy }: { user: User; onLogout: () => void; onPrivacy?: () => void }) {
+export function UserMenu({ user, onLogout, onPrivacy, roleLine }: { user: User; onLogout: () => void; onPrivacy?: () => void; roleLine?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -116,7 +116,7 @@ export function UserMenu({ user, onLogout, onPrivacy }: { user: User; onLogout: 
     <div className="umenu" ref={ref}>
       <button type="button" className="uchip" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
-        <span className="uname">{first}</span>
+        <span className="uname">{roleLine ? <><b>{user.name}</b><small>{roleLine}</small></> : first}</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={open ? "flip" : ""}><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
