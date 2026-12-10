@@ -57,7 +57,7 @@ const RESEND_COOLDOWN_MS = 60_000;
 
 type UserRow = {
   id: string; email: string; name: string; role: Role; verified: number; password_hash: string;
-  email_verified: number; failed_logins: number; locked_until: number; token_version: number;
+  email_verified: number; failed_logins: number; locked_until: number; token_version: number; suspended: number;
 };
 const toUser = (r: UserRow): AuthUser => ({ id: r.id, email: r.email, name: r.name, role: r.role, verified: !!r.verified });
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -77,7 +77,7 @@ export async function audit(event: string, userId: string | null, ctx: AuditCtx 
 }
 
 export const recentAudit = (limit = 200) =>
-  query("SELECT id,user_id,event,detail,ip,created_at FROM audit_log ORDER BY created_at DESC LIMIT $1", [Math.min(Math.max(limit, 1), 500)]);
+  query("SELECT l.id,l.user_id,u.email AS user_email,l.event,l.detail,l.ip,l.created_at FROM audit_log l LEFT JOIN users u ON u.id = l.user_id ORDER BY l.created_at DESC LIMIT $1", [Math.min(Math.max(limit, 1), 500)]);
 
 // ---------- sessions (httpOnly cookie, with Bearer accepted for API clients) ----------
 const COOKIE = config.isProd ? "__Host-cdx_session" : "cdx_session";
@@ -111,7 +111,7 @@ async function userFromRequest(req: Request): Promise<AuthUser | null> {
     const payload = jwt.verify(token, config.jwtSecret) as { sub: string; tv?: number };
     const row = await queryOne<UserRow>("SELECT * FROM users WHERE id = $1", [payload.sub]);
     // A bumped token_version (logout, password reset) invalidates every older session.
-    if (!row || (payload.tv ?? 0) !== row.token_version) return null;
+    if (!row || (payload.tv ?? 0) !== row.token_version || row.suspended) return null;
     return toUser(row);
   } catch {
     return null;
@@ -220,7 +220,7 @@ export async function register(input: z.infer<typeof registerSchema>, ctx: Audit
 
 export type LoginResult =
   | { ok: true; user: AuthUser; tokenVersion: number }
-  | { ok: false; reason: "invalid" | "locked" | "unverified" };
+  | { ok: false; reason: "invalid" | "locked" | "unverified" | "suspended" };
 
 const DUMMY_HASH = "$2a$11$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidi";
 
@@ -243,6 +243,10 @@ export async function login(email: string, pw: string, ctx: AuditCtx = {}): Prom
       await audit("login_failed", row.id, ctx);
     }
     return { ok: false, reason: "invalid" };
+  }
+  if (row.suspended) {
+    await audit("login_blocked_suspended", row.id, ctx);
+    return { ok: false, reason: "suspended" }; // only revealed after the correct password
   }
   if (!row.email_verified) {
     await audit("login_unverified", row.id, ctx);

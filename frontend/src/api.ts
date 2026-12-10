@@ -46,6 +46,11 @@ export interface LabParameter { name: string; value: string; unit?: string; refe
 export interface LabResult { test: TestId; label: string; parameters: LabParameter[]; note?: string }
 
 export type Role = "student" | "intern" | "patient" | "doctor" | "admin" | "viewer";
+export type AdminUser = {
+  id: string; name: string; email: string; role: Role; verified: boolean; emailVerified: boolean;
+  suspended: boolean; createdAt: number; lastLogin: number | null;
+};
+export type AuditEvent = { id: number; user_id: string | null; user_email: string | null; event: string; detail: string | null; ip: string | null; created_at: number };
 export type PlatformStats = {
   users: { students: number; interns: number; patients: number; doctors: number; total: number };
   doctorsVerified: number; doctorsPending: number; newLast7: number; newLast30: number;
@@ -119,6 +124,14 @@ export const api = {
   doctorProfile: () => request<{ profile: { status: string; specialty: string; mdcn_number: string } | null }>("/doctor/profile"),
   saveDoctorProfile: (b: { mdcnNumber: string; specialty: string; bio: string }) =>
     post<{ status: string; notice: string }>("/doctor/profile", b),
+  adminUsers: (p: { q?: string; role?: string; offset?: number }) => {
+    const s = new URLSearchParams(); if (p.q) s.set("q", p.q); if (p.role) s.set("role", p.role); if (p.offset) s.set("offset", String(p.offset));
+    return request<{ users: AdminUser[]; total: number }>(`/admin/users?${s}`);
+  },
+  suspendUser: (id: string, suspend: boolean) => post<{ ok: boolean }>(`/admin/users/${id}/suspend`, { suspend }),
+  signOutUser: (id: string) => post<{ ok: boolean }>(`/admin/users/${id}/signout`, {}),
+  createViewer: (b: { email: string; name: string }) => post<{ id: string; email: string; password: string }>("/admin/viewers", b),
+  adminAudit: () => request<{ events: AuditEvent[] }>("/admin/audit?limit=200"),
   adminStats: () => request<PlatformStats>("/admin/stats"),
   adminDoctors: (status = "pending") => request<{ doctors: PendingDoctor[] }>(`/admin/doctors?status=${status}`),
   reviewDoctor: (userId: string, approve: boolean) => post<{ ok: boolean }>(`/admin/doctors/${userId}/review`, { approve }),

@@ -18,6 +18,7 @@ import { consultMessages, consultations, profiles, type ConsRow } from "./profes
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
 import { removeDemo, seedDemo } from "./demo.js";
 import { initDb, query, queryOne } from "./db.js";
+import { allUsersForExport, createViewer, forceSignOut, listUsers, setSuspended, usersCsv } from "./admin.js";
 import { PgStore } from "./ratestore.js";
 
 const app = express();
@@ -77,6 +78,7 @@ app.post("/api/auth/login", authLimit, ah(async (req, res) => {
   const r = await login(email, password, ctxOf(req));
   if (!r.ok) {
     if (r.reason === "locked") return res.status(429).json({ error: "Too many failed attempts. Try again in 15 minutes, or reset your password.", code: "locked" });
+    if (r.reason === "suspended") return res.status(403).json({ error: "This account has been suspended. Contact an administrator.", code: "suspended" });
     if (r.reason === "unverified") return res.status(403).json({ error: "Please confirm your email first. Check your inbox.", code: "email_unverified" });
     return res.status(401).json({ error: "Incorrect email or password" });
   }
@@ -371,6 +373,41 @@ app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res)
     consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
     daily: series.map((s) => ({ date: s.d, count: Number(s.c) })),
   });
+}));
+
+const adminRes = (r: string, res: express.Response) =>
+  r === "ok" ? res.json({ ok: true })
+    : res.status(r === "not_found" ? 404 : 400).json({ error: r === "self" ? "You cannot do this to your own account." : r === "protected" ? "Administrator accounts cannot be changed here." : "User not found" });
+
+app.get("/api/admin/users", requireAuth("admin"), ah(async (req, res) => {
+  const q = z.object({
+    q: z.string().max(100).optional(), role: z.enum(["student", "intern", "patient", "doctor", "viewer"]).optional(),
+    limit: z.coerce.number().int().optional(), offset: z.coerce.number().int().optional(),
+  }).parse(req.query);
+  res.json(await listUsers(q));
+}));
+
+app.get("/api/admin/users.csv", requireAuth("admin"), ah(async (req, res) => {
+  await audit("admin_export_users", req.user!.id, ctxOf(req));
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="clerkifydx-users-${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.send(usersCsv(await allUsersForExport()));
+}));
+
+app.post("/api/admin/users/:id/suspend", requireAuth("admin"), ah(async (req, res) => {
+  const { suspend } = z.object({ suspend: z.boolean() }).parse(req.body);
+  adminRes(await setSuspended(req.user!.id, req.params.id, suspend, ctxOf(req)), res);
+}));
+
+app.post("/api/admin/users/:id/signout", requireAuth("admin"), ah(async (req, res) => {
+  adminRes(await forceSignOut(req.user!.id, req.params.id, ctxOf(req)), res);
+}));
+
+app.post("/api/admin/viewers", requireAuth("admin"), ah(async (req, res) => {
+  const b = z.object({ email: z.string().email().transform((s) => s.toLowerCase()), name: z.string().min(2).max(80), password: z.string().min(12).max(100).optional() }).parse(req.body);
+  const r = await createViewer(req.user!.id, b.email, b.name, b.password, ctxOf(req));
+  if (!r.ok) return res.status(409).json({ error: "An account with this email already exists." });
+  res.json({ id: r.id, email: b.email, password: r.password });
 }));
 
 app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {

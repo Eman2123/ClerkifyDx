@@ -9,9 +9,9 @@ var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
-var __export = (target, all) => {
+var __export = (target2, all) => {
   for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+    __defProp(target2, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -21,12 +21,12 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
   // file that has been converted to a CommonJS file using a Babel-
   // compatible transform (i.e. "__esModule" has not been set), then set
   // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target2, "default", { value: mod, enumerable: true }) : target2,
   mod
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
@@ -346,7 +346,7 @@ var require_bytes = __commonJS({
     module2.exports.parse = parse2;
     var formatThousandsRegExp = /\B(?=(\d{3})+(?!\d))/g;
     var formatDecimalsRegExp = /(?:\.0*|(\.[^0]+)0+)$/;
-    var map = {
+    var map2 = {
       b: 1,
       kb: 1 << 10,
       mb: 1 << 20,
@@ -374,22 +374,22 @@ var require_bytes = __commonJS({
       var decimalPlaces = options && options.decimalPlaces !== void 0 ? options.decimalPlaces : 2;
       var fixedDecimals = Boolean(options && options.fixedDecimals);
       var unit = options && options.unit || "";
-      if (!unit || !map[unit.toLowerCase()]) {
-        if (mag >= map.pb) {
+      if (!unit || !map2[unit.toLowerCase()]) {
+        if (mag >= map2.pb) {
           unit = "PB";
-        } else if (mag >= map.tb) {
+        } else if (mag >= map2.tb) {
           unit = "TB";
-        } else if (mag >= map.gb) {
+        } else if (mag >= map2.gb) {
           unit = "GB";
-        } else if (mag >= map.mb) {
+        } else if (mag >= map2.mb) {
           unit = "MB";
-        } else if (mag >= map.kb) {
+        } else if (mag >= map2.kb) {
           unit = "KB";
         } else {
           unit = "B";
         }
       }
-      var val = value / map[unit.toLowerCase()];
+      var val = value / map2[unit.toLowerCase()];
       var str = val.toFixed(decimalPlaces);
       if (!fixedDecimals) {
         str = str.replace(formatDecimalsRegExp, "$1");
@@ -421,7 +421,7 @@ var require_bytes = __commonJS({
       if (isNaN(floatValue)) {
         return null;
       }
-      return Math.floor(map[unit] * floatValue);
+      return Math.floor(map2[unit] * floatValue);
     }
   }
 });
@@ -650,13 +650,13 @@ var require_statuses = __commonJS({
       504: true
     };
     function createMessageToStatusCodeMap(codes2) {
-      var map = {};
+      var map2 = {};
       Object.keys(codes2).forEach(function forEachCode(code) {
         var message = codes2[code];
         var status2 = Number(code);
-        map[message.toLowerCase()] = status2;
+        map2[message.toLowerCase()] = status2;
       });
-      return map;
+      return map2;
     }
     function createStatusCodeList(codes2) {
       return Object.keys(codes2).map(function mapCode(code) {
@@ -15435,15 +15435,15 @@ var require_implementation = __commonJS({
       return str;
     };
     module2.exports = function bind(that) {
-      var target = this;
-      if (typeof target !== "function" || toStr.apply(target) !== funcType) {
-        throw new TypeError(ERROR_MESSAGE + target);
+      var target2 = this;
+      if (typeof target2 !== "function" || toStr.apply(target2) !== funcType) {
+        throw new TypeError(ERROR_MESSAGE + target2);
       }
       var args = slicy(arguments, 1);
       var bound;
       var binder = function() {
         if (this instanceof bound) {
-          var result = target.apply(
+          var result = target2.apply(
             this,
             concatty(args, arguments)
           );
@@ -15452,21 +15452,21 @@ var require_implementation = __commonJS({
           }
           return this;
         }
-        return target.apply(
+        return target2.apply(
           that,
           concatty(args, arguments)
         );
       };
-      var boundLength = max(0, target.length - args.length);
+      var boundLength = max(0, target2.length - args.length);
       var boundArgs = [];
       for (var i = 0; i < boundLength; i++) {
         boundArgs[i] = "$" + i;
       }
       bound = Function("binder", "return function (" + joiny(boundArgs, ",") + "){ return binder.apply(this,arguments); }")(binder);
-      if (target.prototype) {
+      if (target2.prototype) {
         var Empty = function Empty2() {
         };
-        Empty.prototype = target.prototype;
+        Empty.prototype = target2.prototype;
         bound.prototype = new Empty();
         Empty.prototype = null;
       }
@@ -16246,54 +16246,54 @@ var require_utils = __commonJS({
       }
       return pair;
     };
-    var merge = function merge2(target, source, options) {
+    var merge = function merge2(target2, source, options) {
       if (!source) {
-        return target;
+        return target2;
       }
       if (typeof source !== "object" && typeof source !== "function") {
-        if (isArray(target)) {
-          var nextIndex = target.length;
+        if (isArray(target2)) {
+          var nextIndex = target2.length;
           if (options && typeof options.arrayLimit === "number" && nextIndex >= options.arrayLimit) {
             if (options.throwOnLimitExceeded) {
               throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
             }
-            return markOverflow(arrayToObject(target.concat(source), options), nextIndex);
+            return markOverflow(arrayToObject(target2.concat(source), options), nextIndex);
           }
-          target[nextIndex] = source;
-        } else if (target && typeof target === "object") {
-          if (isOverflow(target)) {
-            var newIndex = getMaxIndex(target) + 1;
-            target[newIndex] = source;
-            setMaxIndex(target, newIndex);
-          } else if (options && options.strictMerge && isConflict(target)) {
-            var nextConflict = getConflictIndex(target) + 1;
+          target2[nextIndex] = source;
+        } else if (target2 && typeof target2 === "object") {
+          if (isOverflow(target2)) {
+            var newIndex = getMaxIndex(target2) + 1;
+            target2[newIndex] = source;
+            setMaxIndex(target2, newIndex);
+          } else if (options && options.strictMerge && isConflict(target2)) {
+            var nextConflict = getConflictIndex(target2) + 1;
             if (options.throwOnLimitExceeded && typeof options.arrayLimit === "number" && nextConflict >= options.arrayLimit) {
               throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
             }
-            target[nextConflict] = source;
-            markConflict(target, nextConflict);
+            target2[nextConflict] = source;
+            markConflict(target2, nextConflict);
           } else if (options && options.strictMerge) {
-            var conflict = limitedPair(target, source, options);
+            var conflict = limitedPair(target2, source, options);
             return isArray(conflict) ? markConflict(conflict, 1) : conflict;
           } else if (options && (options.plainObjects || options.allowPrototypes) || !has.call(Object.prototype, source)) {
-            target[source] = true;
+            target2[source] = true;
           }
         } else {
-          return limitedPair(target, source, options);
+          return limitedPair(target2, source, options);
         }
-        return target;
+        return target2;
       }
-      if (!target || typeof target !== "object") {
+      if (!target2 || typeof target2 !== "object") {
         if (isOverflow(source)) {
           var sourceKeys = Object.keys(source);
-          var result = options && options.plainObjects ? { __proto__: null, 0: target } : { 0: target };
+          var result = options && options.plainObjects ? { __proto__: null, 0: target2 } : { 0: target2 };
           for (var m = 0; m < sourceKeys.length; m++) {
             var oldKey = parseInt(sourceKeys[m], 10);
             result[oldKey + 1] = source[sourceKeys[m]];
           }
           return markOverflow(result, getMaxIndex(source) + 1);
         }
-        var combined = [target].concat(source);
+        var combined = [target2].concat(source);
         if (options && typeof options.arrayLimit === "number" && combined.length > options.arrayLimit) {
           if (options.throwOnLimitExceeded) {
             throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
@@ -16302,33 +16302,33 @@ var require_utils = __commonJS({
         }
         return combined;
       }
-      var mergeTarget = target;
-      if (isArray(target) && !isArray(source)) {
-        mergeTarget = arrayToObject(target, options);
-        if (isConflict(target)) {
-          markConflict(mergeTarget, target.length - 1);
+      var mergeTarget = target2;
+      if (isArray(target2) && !isArray(source)) {
+        mergeTarget = arrayToObject(target2, options);
+        if (isConflict(target2)) {
+          markConflict(mergeTarget, target2.length - 1);
         }
       }
-      if (isArray(target) && isArray(source)) {
+      if (isArray(target2) && isArray(source)) {
         source.forEach(function(item, i) {
-          if (has.call(target, i)) {
-            var targetItem = target[i];
+          if (has.call(target2, i)) {
+            var targetItem = target2[i];
             if (targetItem && typeof targetItem === "object" && item && typeof item === "object") {
-              target[i] = merge2(targetItem, item, options);
+              target2[i] = merge2(targetItem, item, options);
             } else {
-              target[target.length] = item;
+              target2[target2.length] = item;
             }
           } else {
-            target[i] = item;
+            target2[i] = item;
           }
         });
-        if (options && typeof options.arrayLimit === "number" && target.length > options.arrayLimit) {
+        if (options && typeof options.arrayLimit === "number" && target2.length > options.arrayLimit) {
           if (options.throwOnLimitExceeded) {
             throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
           }
-          return markOverflow(arrayToObject(target, options), target.length - 1);
+          return markOverflow(arrayToObject(target2, options), target2.length - 1);
         }
-        return target;
+        return target2;
       }
       return Object.keys(source).reduce(function(acc, key) {
         var value = source[key];
@@ -16355,11 +16355,11 @@ var require_utils = __commonJS({
         return acc;
       }, mergeTarget);
     };
-    var assign = function assignSingleSource(target, source) {
+    var assign = function assignSingleSource(target2, source) {
       return Object.keys(source).reduce(function(acc, key) {
         setProperty(acc, key, source[key]);
         return acc;
-      }, target);
+      }, target2);
     };
     var decode = function(str, defaultDecoder, charset) {
       if (typeof str === "string" && str.indexOf("%") === -1) {
@@ -16883,7 +16883,7 @@ var require_parse = __commonJS({
       var queue = [{ source: input, target: result }];
       for (var i = 0; i < queue.length; ++i) {
         var source = queue[i].source;
-        var target = queue[i].target;
+        var target2 = queue[i].target;
         var keys = Object.keys(source);
         for (var j = 0; j < keys.length; ++j) {
           var value = source[keys[j]];
@@ -16893,9 +16893,9 @@ var require_parse = __commonJS({
               copies.set(value, copy);
               queue[queue.length] = { source: value, target: copy };
             }
-            target[keys[j]] = copies.get(value);
+            target2[keys[j]] = copies.get(value);
           } else {
-            target[keys[j]] = value;
+            target2[keys[j]] = value;
           }
         }
       }
@@ -20387,9 +20387,9 @@ var require_mime = __commonJS({
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
     }
-    Mime.prototype.define = function(map) {
-      for (var type in map) {
-        var exts = map[type];
+    Mime.prototype.define = function(map2) {
+      for (var type in map2) {
+        var exts = map2[type];
         for (var i = 0; i < exts.length; i++) {
           if (process.env.DEBUG_MIME && this.types[exts[i]]) {
             console.warn((this._loading || "define()").replace(/.*\//, ""), 'changes "' + exts[i] + '" extension type from ' + this.types[exts[i]] + " to " + type);
@@ -20403,12 +20403,12 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map2 = {}, content = fs.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
-        map[fields.shift()] = fields;
+        map2[fields.shift()] = fields;
       });
-      this.define(map);
+      this.define(map2);
       this._loading = null;
     };
     Mime.prototype.lookup = function(path2, fallback) {
@@ -24203,9 +24203,9 @@ var require_object_assign = __commonJS({
         return false;
       }
     }
-    module2.exports = shouldUseNative() ? Object.assign : function(target, source) {
+    module2.exports = shouldUseNative() ? Object.assign : function(target2, source) {
       var from;
-      var to = toObject(target);
+      var to = toObject(target2);
       var symbols;
       for (var s = 1; s < arguments.length; s++) {
         from = Object(arguments[s]);
@@ -27908,16 +27908,16 @@ var require_mutable = __commonJS({
   "../node_modules/xtend/mutable.js"(exports2, module2) {
     module2.exports = extend;
     var hasOwnProperty = Object.prototype.hasOwnProperty;
-    function extend(target) {
+    function extend(target2) {
       for (var i = 1; i < arguments.length; i++) {
         var source = arguments[i];
         for (var key in source) {
           if (hasOwnProperty.call(source, key)) {
-            target[key] = source[key];
+            target2[key] = source[key];
           }
         }
       }
-      return target;
+      return target2;
     }
   }
 });
@@ -28877,7 +28877,7 @@ var require_utils4 = __commonJS({
     var nodeCrypto2 = require("crypto");
     module2.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes3,
+      randomBytes: randomBytes4,
       deriveKey,
       sha256,
       hashByName,
@@ -28887,7 +28887,7 @@ var require_utils4 = __commonJS({
     var webCrypto = nodeCrypto2.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes3(length) {
+    function randomBytes4(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string) {
@@ -36273,8 +36273,8 @@ var require_verify = __commonJS({
         }
         if (options.audience) {
           const audiences = Array.isArray(options.audience) ? options.audience : [options.audience];
-          const target = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-          const match = target.some(function(targetAudience) {
+          const target2 = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+          const match = target2.some(function(targetAudience) {
             return audiences.some(function(audience) {
               return audience instanceof RegExp ? audience.test(targetAudience) : audience === targetAudience;
             });
@@ -39225,8 +39225,8 @@ var en_default = errorMap;
 
 // ../node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
-function setErrorMap(map) {
-  overrideErrorMap = map;
+function setErrorMap(map2) {
+  overrideErrorMap = map2;
 }
 function getErrorMap() {
   return overrideErrorMap;
@@ -39249,8 +39249,8 @@ var makeIssue = (params) => {
   }
   let errorMessage = "";
   const maps = errorMaps.filter((m) => !!m).slice().reverse();
-  for (const map of maps) {
-    errorMessage = map(fullIssue, { data, defaultError: errorMessage }).message;
+  for (const map2 of maps) {
+    errorMessage = map2(fullIssue, { data, defaultError: errorMessage }).message;
   }
   return {
     ...issueData,
@@ -39681,8 +39681,8 @@ var ZodType = class {
       description
     });
   }
-  pipe(target) {
-    return ZodPipeline.create(this, target);
+  pipe(target2) {
+    return ZodPipeline.create(this, target2);
   }
   readonly() {
     return ZodReadonly.create(this);
@@ -43311,6 +43311,7 @@ CREATE INDEX IF NOT EXISTS idx_cmsg ON consultation_messages(consultation_id, cr
 -- Authentication hardening. Existing accounts default to email_verified = 1 so nobody is locked out by the upgrade.
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student','intern','patient','doctor','admin','viewer'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until BIGINT NOT NULL DEFAULT 0;
@@ -45607,7 +45608,7 @@ async function audit(event, userId, ctx = {}, detail) {
     console.error("Audit log write failed:", e instanceof Error ? e.message : e);
   }
 }
-var recentAudit = (limit = 200) => query("SELECT id,user_id,event,detail,ip,created_at FROM audit_log ORDER BY created_at DESC LIMIT $1", [Math.min(Math.max(limit, 1), 500)]);
+var recentAudit = (limit = 200) => query("SELECT l.id,l.user_id,u.email AS user_email,l.event,l.detail,l.ip,l.created_at FROM audit_log l LEFT JOIN users u ON u.id = l.user_id ORDER BY l.created_at DESC LIMIT $1", [Math.min(Math.max(limit, 1), 500)]);
 var COOKIE = config.isProd ? "__Host-cdx_session" : "cdx_session";
 var sign = (u, tokenVersion) => import_jsonwebtoken.default.sign({ sub: u.id, tv: tokenVersion }, config.jwtSecret, { expiresIn: `${SESSION_DAYS}d` });
 function setSession(res, userId, tokenVersion) {
@@ -45635,7 +45636,7 @@ async function userFromRequest(req) {
   try {
     const payload = import_jsonwebtoken.default.verify(token, config.jwtSecret);
     const row = await queryOne("SELECT * FROM users WHERE id = $1", [payload.sub]);
-    if (!row || (payload.tv ?? 0) !== row.token_version) return null;
+    if (!row || (payload.tv ?? 0) !== row.token_version || row.suspended) return null;
     return toUser(row);
   } catch {
     return null;
@@ -45753,6 +45754,10 @@ async function login(email, pw, ctx = {}) {
       await audit("login_failed", row.id, ctx);
     }
     return { ok: false, reason: "invalid" };
+  }
+  if (row.suspended) {
+    await audit("login_blocked_suspended", row.id, ctx);
+    return { ok: false, reason: "suspended" };
   }
   if (!row.email_verified) {
     await audit("login_unverified", row.id, ctx);
@@ -46019,6 +46024,92 @@ async function removeDemo(log = () => {
   log(`removed ${ids.length} demo account(s)`);
 }
 
+// src/admin.ts
+var import_node_crypto4 = require("node:crypto");
+var map = (r) => ({
+  id: r.id,
+  name: r.name,
+  email: r.email,
+  role: r.role,
+  verified: !!r.verified,
+  emailVerified: !!r.email_verified,
+  suspended: !!r.suspended,
+  createdAt: Number(r.created_at),
+  lastLogin: r.last_login == null ? null : Number(r.last_login)
+});
+var SELECT = `SELECT u.id,u.name,u.email,u.role,u.verified,u.email_verified,u.suspended,u.created_at,
+  (SELECT MAX(a.created_at) FROM audit_log a WHERE a.user_id = u.id AND a.event = 'login') AS last_login FROM users u`;
+async function listUsers(opts) {
+  const where = [];
+  const p2 = [];
+  if (opts.role) {
+    p2.push(opts.role);
+    where.push(`u.role = $${p2.length}`);
+  }
+  if (opts.q) {
+    p2.push(`%${opts.q.toLowerCase().replace(/[%_\\]/g, "\\$&")}%`);
+    where.push(`(LOWER(u.email) LIKE $${p2.length} OR LOWER(u.name) LIKE $${p2.length})`);
+  }
+  const w = where.length ? ` WHERE ${where.join(" AND ")}` : "";
+  const total = Number((await queryOne(`SELECT COUNT(*) AS c FROM users u${w}`, p2))?.c ?? 0);
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200), offset = Math.max(opts.offset ?? 0, 0);
+  const rows = await query(`${SELECT}${w} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`, p2);
+  return { users: rows.map(map), total };
+}
+async function allUsersForExport() {
+  return (await query(`${SELECT} WHERE u.role NOT IN ('admin') ORDER BY u.created_at DESC LIMIT 20000`)).map(map);
+}
+var cell = (v) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+var usersCsv = (rows) => ["Name,Email,Role,Doctor verified,Email confirmed,Suspended,Joined,Last login"].concat(rows.map((u) => [
+  u.name,
+  u.email,
+  u.role,
+  u.verified ? "yes" : "no",
+  u.emailVerified ? "yes" : "no",
+  u.suspended ? "yes" : "no",
+  new Date(u.createdAt).toISOString(),
+  u.lastLogin ? new Date(u.lastLogin).toISOString() : ""
+].map(cell).join(","))).join("\n");
+async function target(adminId, userId) {
+  if (adminId === userId) return { res: "self" };
+  const row = await queryOne("SELECT id, role FROM users WHERE id = $1", [userId]);
+  if (!row) return { res: "not_found" };
+  if (row.role === "admin") return { res: "protected" };
+  return { row };
+}
+async function setSuspended(adminId, userId, suspend, ctx) {
+  const t = await target(adminId, userId);
+  if (!t.row) return t.res;
+  await exec("UPDATE users SET suspended = $1, token_version = token_version + 1 WHERE id = $2", [suspend ? 1 : 0, userId]);
+  await audit(suspend ? "admin_suspend" : "admin_unsuspend", adminId, ctx, userId);
+  return "ok";
+}
+async function forceSignOut(adminId, userId, ctx) {
+  const t = await target(adminId, userId);
+  if (!t.row) return t.res;
+  await exec("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId]);
+  await audit("admin_signout", adminId, ctx, userId);
+  return "ok";
+}
+async function createViewer(adminId, email, name, password2, ctx) {
+  if (await queryOne("SELECT id FROM users WHERE email = $1", [email])) return { ok: false };
+  const pw = password2 ?? (0, import_node_crypto4.randomBytes)(9).toString("base64url");
+  const id = newId();
+  await exec("INSERT INTO users (id,email,name,password_hash,role,verified,email_verified,created_at) VALUES ($1,$2,$3,$4,'viewer',1,1,$5)", [
+    id,
+    email,
+    name,
+    await bcryptjs_default.hash(pw, 11),
+    Date.now()
+  ]);
+  await audit("admin_create_viewer", adminId, ctx, id);
+  return { ok: true, id, password: pw };
+}
+
 // src/ratestore.ts
 var PgStore = class {
   constructor(ns) {
@@ -46092,6 +46183,7 @@ app.post("/api/auth/login", authLimit, ah(async (req, res) => {
   const r = await login(email, password2, ctxOf(req));
   if (!r.ok) {
     if (r.reason === "locked") return res.status(429).json({ error: "Too many failed attempts. Try again in 15 minutes, or reset your password.", code: "locked" });
+    if (r.reason === "suspended") return res.status(403).json({ error: "This account has been suspended. Contact an administrator.", code: "suspended" });
     if (r.reason === "unverified") return res.status(403).json({ error: "Please confirm your email first. Check your inbox.", code: "email_unverified" });
     return res.status(401).json({ error: "Incorrect email or password" });
   }
@@ -46343,6 +46435,35 @@ app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res)
     consultations: await n("SELECT COUNT(*) AS c FROM consultations"),
     daily: series.map((s) => ({ date: s.d, count: Number(s.c) }))
   });
+}));
+var adminRes = (r, res) => r === "ok" ? res.json({ ok: true }) : res.status(r === "not_found" ? 404 : 400).json({ error: r === "self" ? "You cannot do this to your own account." : r === "protected" ? "Administrator accounts cannot be changed here." : "User not found" });
+app.get("/api/admin/users", requireAuth("admin"), ah(async (req, res) => {
+  const q = external_exports.object({
+    q: external_exports.string().max(100).optional(),
+    role: external_exports.enum(["student", "intern", "patient", "doctor", "viewer"]).optional(),
+    limit: external_exports.coerce.number().int().optional(),
+    offset: external_exports.coerce.number().int().optional()
+  }).parse(req.query);
+  res.json(await listUsers(q));
+}));
+app.get("/api/admin/users.csv", requireAuth("admin"), ah(async (req, res) => {
+  await audit("admin_export_users", req.user.id, ctxOf(req));
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="clerkifydx-users-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv"`);
+  res.send(usersCsv(await allUsersForExport()));
+}));
+app.post("/api/admin/users/:id/suspend", requireAuth("admin"), ah(async (req, res) => {
+  const { suspend } = external_exports.object({ suspend: external_exports.boolean() }).parse(req.body);
+  adminRes(await setSuspended(req.user.id, req.params.id, suspend, ctxOf(req)), res);
+}));
+app.post("/api/admin/users/:id/signout", requireAuth("admin"), ah(async (req, res) => {
+  adminRes(await forceSignOut(req.user.id, req.params.id, ctxOf(req)), res);
+}));
+app.post("/api/admin/viewers", requireAuth("admin"), ah(async (req, res) => {
+  const b = external_exports.object({ email: external_exports.string().email().transform((s) => s.toLowerCase()), name: external_exports.string().min(2).max(80), password: external_exports.string().min(12).max(100).optional() }).parse(req.body);
+  const r = await createViewer(req.user.id, b.email, b.name, b.password, ctxOf(req));
+  if (!r.ok) return res.status(409).json({ error: "An account with this email already exists." });
+  res.json({ id: r.id, email: b.email, password: r.password });
 }));
 app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
   res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
