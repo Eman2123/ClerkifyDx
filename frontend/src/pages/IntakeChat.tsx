@@ -18,7 +18,7 @@ const X = {
     painTitle: "How strong is it right now?", mild: "Mild", moderate: "Moderate", severe: "Severe", worst: "Worst",
     whenTitle: "When did it start?",
     whenOpts: ["Today", "1 to 2 days ago", "About a week ago", "A few weeks ago", "Months or longer"],
-    newChat: "New chat", save: "Save chat", sheetBtn: "Sheet", close: "Close", copy: "Copy summary", copied: "Copied", download: "Download summary",
+    newChat: "New chat", save: "Save chat", sheetBtn: "Sheet", close: "Close", micBlocked: "Microphone is blocked. Allow it in the address bar, then try again.", micQuiet: "I did not hear anything. Try again and speak closer to the microphone.", micFail: "Voice input is not available in this browser. Please type instead.", copy: "Copy summary", copied: "Copied", download: "Download summary",
     ph: "Describe your symptoms…", hint: "Enter to send, Shift+Enter for a new line", you: "You", asst: "Assistant",
     regions: { head: "head", neck: "neck", chest: "chest", upperAbdomen: "upper belly", lowerAbdomen: "lower belly", leftArm: "left arm", rightArm: "right arm", leftLeg: "left leg", rightLeg: "right leg", upperBack: "upper back", lowerBack: "lower back", hips: "hips and buttocks", backHead: "back of the head" },
     painText: (n: number) => `My pain is ${n} out of 10.`, whenText: (s: string) => `It started: ${s.toLowerCase()}.`, bodyText: (r: string) => `The problem is in my ${r}.`,
@@ -32,7 +32,7 @@ const X = {
     painTitle: "How the pain strong reach now?", mild: "Small", moderate: "Middle", severe: "Strong", worst: "Pass all",
     whenTitle: "When e start?",
     whenOpts: ["Today", "1 or 2 days ago", "Like one week ago", "Some weeks ago", "Months or more"],
-    newChat: "New chat", save: "Save chat", sheetBtn: "Sheet", close: "Close", copy: "Copy summary", copied: "Don copy", download: "Download summary",
+    newChat: "New chat", save: "Save chat", sheetBtn: "Sheet", close: "Close", micBlocked: "Microphone dey blocked. Allow am for address bar, then try again.", micQuiet: "I no hear anything. Try again and talk near the mic.", micFail: "Voice no dey work for this browser. Abeg type am.", copy: "Copy summary", copied: "Don copy", download: "Download summary",
     ph: "Talk wetin dey do you…", hint: "Enter to send, Shift+Enter for new line", you: "You", asst: "Assistant",
     regions: { head: "head", neck: "neck", chest: "chest", upperAbdomen: "upper belle", lowerAbdomen: "lower belle", leftArm: "left hand", rightArm: "right hand", leftLeg: "left leg", rightLeg: "right leg", upperBack: "upper back", lowerBack: "lower back", hips: "waist and yansh", backHead: "back of head" },
     painText: (n: number) => `Pain dey ${n} for 10.`, whenText: (s: string) => `E start: ${s.toLowerCase()}.`, bodyText: (r: string) => `Na my ${r} dey do me.`,
@@ -93,6 +93,7 @@ export default function IntakeChat(p: {
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [micErr, setMicErr] = useState("");
   const [facts, setFacts] = useState<{ where?: string; when?: string; pain?: number }>({});
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -190,10 +191,13 @@ export default function IntakeChat(p: {
       setInput(base + s);
     };
     r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
+    r.onerror = (e: any) => {
+      setListening(false);
+      setMicErr(e?.error === "not-allowed" || e?.error === "service-not-allowed" ? x.micBlocked : e?.error === "no-speech" ? x.micQuiet : x.micFail);
+    };
     recog.current = r;
-    setListening(true);
-    r.start();
+    setMicErr("");
+    try { r.start(); setListening(true); } catch { setMicErr(x.micFail); }
   }
 
   function sendBody() {
@@ -313,7 +317,7 @@ export default function IntakeChat(p: {
         </div>
 
         <div className="ix-dock">
-          {p.error && <p className="error ix-err">{p.error}</p>}
+          {(p.error || micErr) && <p className="error ix-err">{p.error || micErr}</p>}
           {tool && (
             <div className="ix-pop" role="dialog" aria-label={tool === "body" ? x.bodyTitle : tool === "pain" ? x.painTitle : x.whenTitle}>
               <button type="button" className="ix-x" onClick={() => setTool(null)} aria-label={x.close}>{I.x}</button>
