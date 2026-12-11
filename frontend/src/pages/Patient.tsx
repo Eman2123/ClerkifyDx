@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { api, type Language, type PatientRecord, type User } from "../api";
 import { FindDoctor } from "./Consult";
 import { tr } from "../i18n";
 import { Check } from "../ui";
 import { gsap, prefersReduced } from "../motion";
+import IntakeChat from "./IntakeChat";
 
 interface Msg {
   from: "you" | "ai";
@@ -64,6 +65,7 @@ const T = {
   },
 };
 
+export type Tx = (typeof T)[Language];
 const PulseIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12h5l2-5 4 11 3-8 1.5 2H22" /></svg>
 );
@@ -93,58 +95,19 @@ export default function Patient({ language, user }: { language: Language; user: 
 
   const answers = msgs.filter((m) => m.from === "you").length;
 
-  // scroll the chat container only (not the page) when messages change
-  useEffect(() => {
-    const el = chatRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [msgs, busy]);
-
-  // intro animation for whichever screen is showing
+  // reveal the intro quietly; the chat view handles its own motion
   useLayoutEffect(() => {
-    if (prefersReduced() || !root.current) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      if (!sessionId) {
-        // no entrance animation on the intro screen
-      } else {
-        tl.from(".pf-bar", { y: -16, opacity: 0, duration: 0.5 })
-          .from(".pf-dock", { y: 24, opacity: 0, duration: 0.5 }, 0.1)
-          .from(".pf-sugg button", { y: 12, opacity: 0, stagger: 0.07, duration: 0.4 }, 0.35);
-      }
-    }, root);
-    return () => ctx.revert();
+    if (prefersReduced() || !root.current || sessionId) return;
+    gsap.from(".pt-intro > *", { y: 10, opacity: 0, duration: 0.4, stagger: 0.04, ease: "power2.out", clearProps: "transform,opacity" });
   }, [sessionId]);
 
-  // full-page chat: let the layout hand all its height to the conversation
-  useEffect(() => {
-    if (!sessionId) return;
-    document.body.classList.add("pt-live");
-    return () => document.body.classList.remove("pt-live");
-  }, [sessionId]);
-
-  // pop in each newly added message bubble
-  useLayoutEffect(() => {
-    if (prefersReduced() || !chatRef.current) return;
-    const fresh = Array.from(chatRef.current.querySelectorAll<HTMLElement>(".pf-msg")).filter((r) => !r.dataset.anim);
-    fresh.forEach((r) => { r.dataset.anim = "1"; });
-    if (fresh.length) gsap.from(fresh, { y: 16, opacity: 0, scale: 0.96, duration: 0.4, stagger: 0.08, ease: "back.out(1.6)", clearProps: "transform,opacity" });
-  }, [msgs]);
-
-  // progress meter
-  useLayoutEffect(() => {
-    if (!sessionId) return;
-    const pct = Math.min(100, Math.round((answers / 6) * 100));
-    if (prefersReduced()) { gsap.set(".meter i", { width: pct + "%" }); return; }
-    gsap.to(".meter i", { width: pct + "%", duration: 0.8, ease: "power3.out" });
-  }, [answers, sessionId]);
-
-  // reveal summary
-  useLayoutEffect(() => {
-    if (!record || prefersReduced()) return;
-    gsap.from(".sum-card", { y: 30, opacity: 0, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity" });
-    gsap.from(".sum-grid > div", { y: 16, opacity: 0, stagger: 0.07, duration: 0.45, delay: 0.25, ease: "power2.out", clearProps: "transform,opacity" });
-    document.querySelector(".sum-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [record]);
+  function restart() {
+    setSessionId(null);
+    setMsgs([]);
+    setRecord(null);
+    setError("");
+    setConsent(false);
+  }
 
   async function start() {
     setError("");
@@ -229,90 +192,11 @@ export default function Patient({ language, user }: { language: Language; user: 
   }
 
   /* ---------------- chat screen ---------------- */
-  const pct = Math.min(100, Math.round((answers / 6) * 100));
   return (
-    <div className="pt-full" ref={root}>
-      <header className="pf-bar">
-        <span className="pf-av"><PulseIcon /></span>
-        <div className="pf-id">
-          <b>{t.assistant}</b>
-          <small><i className="pf-live" />{t.online}</small>
-        </div>
-        <div className="pf-prog" title={t.progress}>
-          <div className="meter" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i /></div>
-          <span>{t.answersOf(answers)}</span>
-        </div>
-        <button type="button" className="pf-finish" onClick={finish} disabled={busy || msgs.length < 3} title={msgs.length < 3 ? t.finishHint : undefined}>{t.finish}</button>
-      </header>
-      <p className="pf-alert" role="note"><b>{t.emergency}</b> {t.emergencyText}</p>
-
-      <div className="pf-scroll" ref={chatRef} aria-live="polite">
-        <div className="pf-col">
-          <p className="pf-note">{disclaimer}</p>
-          {msgs.map((m, i) => (
-            <div key={i} className={`pf-msg ${m.from}`}>
-              {m.from === "ai" && <span className="pf-av sm"><PulseIcon /></span>}
-              <div className={`bubble ${m.from === "you" ? "you" : "patient"} ${m.emergency ? "emergency" : ""}`}>{m.text}</div>
-            </div>
-          ))}
-          {busy && (
-            <div className="pf-msg ai" aria-label={t.typing}>
-              <span className="pf-av sm"><PulseIcon /></span>
-              <div className="bubble patient typing"><i /><i /><i /></div>
-            </div>
-          )}
-          {msgs.length === 1 && !busy && (
-            <div className="pf-start">
-              <div className="pf-sugg" aria-label={t.quick}>
-                {t.chips.map((c) => <button key={c} type="button" onClick={() => send(c)}>{c}</button>)}
-              </div>
-              <div className="pf-tips">
-                <h4>{t.tips}</h4>
-                <ul><li>{t.tip1}</li><li>{t.tip2}</li><li>{t.tip3}</li></ul>
-              </div>
-            </div>
-          )}
-          {record && (
-            <section className="sum-card">
-              <header>
-                <h3>{tr(language, "summary")}</h3>
-                <span className={`tag ${urgencyClass(record.record.suggestedUrgency)}`}>{record.record.suggestedUrgency.replace(/_/g, " ")}</span>
-              </header>
-              <div className="sum-grid">
-                <div className="wide"><dt>{tr(language, "complaint")}</dt><dd>{record.record.presentingComplaint}</dd></div>
-                <div className="wide"><dt>{tr(language, "history")}</dt><dd>{record.record.historyOfComplaint}</dd></div>
-                <div><dt>{tr(language, "associated")}</dt><dd>{record.record.associatedSymptoms.join(", ") || tr(language, "none")}</dd></div>
-                <div><dt>{tr(language, "pmh")}</dt><dd>{record.record.pastMedicalHistory}</dd></div>
-                <div><dt>{tr(language, "meds")}</dt><dd>{record.record.medications}</dd></div>
-                <div><dt>{tr(language, "allergies")}</dt><dd>{record.record.allergies}</dd></div>
-                <div className="wide"><dt>{tr(language, "unknown")}</dt><dd>{record.record.unknown.join(", ") || "-"}</dd></div>
-              </div>
-              <p className="muted">{record.notice}</p>
-              {user?.role === "patient" && record.record.suggestedUrgency !== "emergency_now" && sessionId && (
-                <FindDoctor triageSessionId={sessionId} />
-              )}
-              {!user && <p className="muted">Create a patient account to request a doctor consultation.</p>}
-            </section>
-          )}
-          <div ref={endRef} />
-        </div>
-      </div>
-
-      <div className="pf-dock">
-        {error && <p className="error pf-err">{error}</p>}
-        <div className="pf-box">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder={tr(language, "placeholder")}
-            aria-label={tr(language, "placeholder")}
-            autoFocus
-          />
-          <button type="button" className="pf-send" onClick={() => send()} disabled={busy || !input.trim()} aria-label={tr(language, "send")}><SendIcon /></button>
-        </div>
-        <p className="pf-fine">{t.stay}</p>
-      </div>
-    </div>
+    <IntakeChat
+      language={language} user={user} t={t} sessionId={sessionId} disclaimer={disclaimer}
+      msgs={msgs} busy={busy} error={error} record={record}
+      onSend={(x) => send(x)} onFinish={finish} onRestart={restart}
+    />
   );
 }
