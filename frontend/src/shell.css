@@ -274,3 +274,21 @@
 .tv-btn{align-self:flex-start;padding:8px 14px;border-radius:6px;background:var(--brand);color:#fff;font-weight:700}
 .tv-warn{border-color:#F3C6C2;background:var(--danger-bg)}.tv-warn b{color:var(--danger)}
 @media(max-width:560px){.tour-vis{padding:40px 16px 20px;min-height:180px}.tour-text,.tour-nav{padding-left:20px;padding-right:20px}.tour-nav button{min-width:78px}}
+
+/* ============ Team, access, announcements ============ */
+.tm-form{padding:18px;margin:0 0 16px}
+.tm-form form{display:flex;flex-direction:column;gap:14px}
+.tm-fields{display:flex;gap:10px;flex-wrap:wrap}.tm-fields input{flex:1 1 220px;width:auto;min-height:44px}
+.tm-label{margin:0;font-weight:700;font-size:14px}
+.tm-scopes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm-scope{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.tm-scope input{width:18px;min-height:18px;height:18px;margin-top:2px;flex:none}
+.tm-scope b{display:block;font-size:14px}.tm-scope small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.tm-row{display:flex;gap:10px;flex-wrap:wrap}
+.tm-member{border-bottom:1px solid var(--line)}.tm-member:last-child{border-bottom:0}
+.tm-member .row-line{border-bottom:0}
+.tm-sum{margin:-6px 0 0;padding:0 18px 14px 74px;font-size:13px;color:var(--muted)}
+.tm-edit{padding:4px 18px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.tm-edit>button{align-self:flex-start}.tm-note{margin:0;font-size:13px}
+.nav-badge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--cyan);color:#06204D;font-size:12px;font-weight:800;display:inline-grid;place-items:center}
+@media(max-width:700px){.tm-scopes{grid-template-columns:1fr}.tm-sum{padding-left:18px}}

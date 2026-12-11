@@ -8,6 +8,8 @@ import { exec, query, queryOne } from "./db.js";
 import { newId } from "./store.js";
 import { mails, sendEmail } from "./email.js";
 
+import { SCOPES, isScope, type Scope } from "./scopes.js";
+
 export type Role = "student" | "intern" | "patient" | "doctor" | "admin" | "viewer";
 
 export interface AuthUser {
@@ -16,6 +18,9 @@ export interface AuthUser {
   name: string;
   role: Role;
   verified: boolean;
+  /** Admins only. The owner has every scope and owner = true; staff have the scopes the owner gave them. */
+  scopes?: string[];
+  owner?: boolean;
 }
 
 declare module "express-serve-static-core" {
@@ -57,9 +62,17 @@ const RESEND_COOLDOWN_MS = 60_000;
 
 type UserRow = {
   id: string; email: string; name: string; role: Role; verified: number; password_hash: string;
-  email_verified: number; failed_logins: number; locked_until: number; token_version: number; suspended: number;
+  email_verified: number; failed_logins: number; locked_until: number; token_version: number; suspended: number; scopes: string | null;
 };
-const toUser = (r: UserRow): AuthUser => ({ id: r.id, email: r.email, name: r.name, role: r.role, verified: !!r.verified });
+export const parseScopes = (s: string | null | undefined): string[] => (s ? s.split(",").filter(isScope) : []);
+const toUser = (r: UserRow): AuthUser => {
+  const base: AuthUser = { id: r.id, email: r.email, name: r.name, role: r.role, verified: !!r.verified };
+  if (r.role === "admin") {
+    const owner = r.scopes == null; // admins made before staff roles existed, and the env admin, are owners
+    return { ...base, owner, scopes: owner ? [...SCOPES] : parseScopes(r.scopes) };
+  }
+  return base;
+};
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 // ---------- audit log ----------
@@ -140,6 +153,33 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
   } catch (e) {
     next(e);
   }
+}
+
+/** Staff admins need the scope. The owner passes every scope check. `viewer` also lets the read-only viewer through. */
+export function requireScope(scope: Scope, opts: { viewer?: boolean } = {}) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = await userFromRequest(req);
+      if (!user) return res.status(401).json({ error: "Please log in" });
+      const ok = (user.role === "admin" && (user.owner || user.scopes?.includes(scope))) || (opts.viewer && user.role === "viewer");
+      if (!ok) return res.status(403).json({ error: "You do not have permission for this" });
+      req.user = user;
+      next();
+    } catch (e) { next(e); }
+  };
+}
+
+/** Owner only: managing the team, exporting user data. */
+export function requireOwner() {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = await userFromRequest(req);
+      if (!user) return res.status(401).json({ error: "Please log in" });
+      if (user.role !== "admin" || !user.owner) return res.status(403).json({ error: "Only the owner can do this" });
+      req.user = user;
+      next();
+    } catch (e) { next(e); }
+  };
 }
 
 export function requireAuth(...roles: Role[]) {

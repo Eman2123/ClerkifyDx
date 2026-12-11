@@ -6,6 +6,8 @@ import History from "./pages/History";
 import Auth, { type AuthMode } from "./pages/Auth";
 import Overview from "./pages/Overview";
 import Users from "./pages/Users";
+import Team from "./pages/Team";
+import Announce from "./pages/Announce";
 import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
 import Tour, { hasTour, tourKey } from "./Tour";
@@ -20,7 +22,7 @@ import { ErrorBoundary, Logo, ThemeToggle, UserMenu, Wordmark, initials, useThem
 import { Icon } from "./icons";
 import { PatientHome, StudentHome } from "./pages/Home";
 
-type Tab = "landing" | "feedback" | "fbadmin" | "users" | "audit" | "overview" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
+type Tab = "landing" | "team" | "announce" | "feedback" | "fbadmin" | "users" | "audit" | "overview" | "home" | "student" | "history" | "patient" | "consults" | "doctor" | "admin" | "auth" | "privacy" | "terms";
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -35,6 +37,11 @@ export default function App() {
 
   const isLearner = user?.role === "student" || user?.role === "intern";
   const [tour, setTour] = useState(false);
+  const [counts, setCounts] = useState<{ feedbackNew: number | null; doctorsPending: number | null }>({ feedbackNew: null, doctorsPending: null });
+  const [notice, setNotice] = useState("");
+  // Sidebar badges for staff, refreshed whenever they move between pages.
+  useEffect(() => { if (user?.role === "admin") api.adminCounts().then(setCounts).catch(() => undefined); }, [user?.id, tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user) api.announcement().then((r) => setNotice(r.message)).catch(() => undefined); }, [user?.id, tab === "announce"]); // eslint-disable-line react-hooks/exhaustive-deps
   const fromTab = useRef<string>("home"); // the page the user was on before opening feedback
   useEffect(() => { if (tab !== "feedback") fromTab.current = tab; }, [tab]);
   // First visit: show the welcome tour once per account on this device. It can be replayed from the menu.
@@ -49,7 +56,7 @@ export default function App() {
 
   function enter(u: User) {
     setUser(u);
-    setTab(u.role === "doctor" ? "doctor" : u.role === "admin" ? "admin" : u.role === "viewer" ? "overview" : "home");
+    setTab(u.role === "doctor" ? "doctor" : u.role === "admin" ? adminHome(u) : u.role === "viewer" ? "overview" : "home");
   }
 
   useEffect(() => {
@@ -82,7 +89,7 @@ export default function App() {
   if (!ready) return null;
 
   const goAuth = (m: "login" | "register") => { setAuthMode(m); setTab("auth"); };
-  const home = () => setTab(!user ? "landing" : user.role === "doctor" ? "doctor" : user.role === "admin" ? "admin" : user.role === "viewer" ? "overview" : "home");
+  const home = () => setTab(!user ? "landing" : user.role === "doctor" ? "doctor" : user.role === "admin" ? adminHome(user) : user.role === "viewer" ? "overview" : "home");
   const nav = (t: Tab, label: string) => (
     <button className={tab === t ? "active" : ""} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{label}</button>
   );
@@ -96,7 +103,7 @@ export default function App() {
     );
   }
 
-  const APP_TABS: Tab[] = ["feedback", "fbadmin", "users", "audit", "overview", "home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
+  const APP_TABS: Tab[] = ["team", "announce", "feedback", "fbadmin", "users", "audit", "overview", "home", "student", "history", "patient", "consults", "doctor", "admin", "privacy", "terms"];
   if (user && APP_TABS.includes(tab)) {
     const items: { t: Tab; label: string; icon: string }[] = isLearner
       ? [{ t: "home", label: "Dashboard", icon: "home" }, { t: "student", label: tr(language, "nav_sim"), icon: "ward" }, { t: "history", label: tr(language, "nav_learn"), icon: "book" }, { t: "patient", label: tr(language, "nav_intake"), icon: "chat" }]
@@ -106,13 +113,13 @@ export default function App() {
           ? [{ t: "doctor", label: "Consultation requests", icon: "steth" }]
           : user.role === "viewer"
             ? [{ t: "overview", label: "Platform overview", icon: "home" }]
-            : [{ t: "overview", label: "Platform overview", icon: "home" }, { t: "admin", label: "Doctor verification", icon: "shield" }, { t: "users", label: "Users", icon: "users" }, { t: "fbadmin", label: "Feedback", icon: "chat" }, { t: "audit", label: "Activity log", icon: "book" }];
+            : adminItems(user, counts);
     const dept = isLearner ? "Teaching ward" : user.role === "patient" ? "Outpatient reception" : user.role === "doctor" ? "Consulting room" : user.role === "viewer" ? "Reporting" : "Medical directorate";
     const roleLine = user.role === "student" ? "Medical student" : user.role === "intern" ? "Intern doctor" : user.role === "doctor" ? "Doctor" : user.role === "admin" ? "Administrator" : user.role === "viewer" ? "Viewer (read-only)" : "Patient";
     const pageTitle = tab === "feedback" ? "Send feedback" : tab === "privacy" ? "Privacy and account" : tab === "terms" ? "Terms of use" : items.find((i) => i.t === tab)?.label ?? "Dashboard";
-    const item = (i: { t: Tab; label: string; icon: string }, cls: string) => (
+    const item = (i: { t: Tab; label: string; icon: string; badge?: number | null }, cls: string) => (
       <button key={i.t} className={`${cls} ${tab === i.t ? "on" : ""}`} aria-current={tab === i.t ? "page" : undefined} onClick={() => { setTab(i.t); window.scrollTo(0, 0); }}>
-        <Icon name={i.icon} size={19} /><span>{i.label}</span>
+        <Icon name={i.icon} size={19} /><span>{i.label}</span>{!!i.badge && <b className="nav-badge" aria-label={`${i.badge} new`}>{i.badge}</b>}
       </button>
     );
     return (
@@ -145,6 +152,7 @@ export default function App() {
             <div className="top-user"><UserMenu user={user} onLogout={logout} onPrivacy={() => setTab("privacy")} roleLine={roleLine} onTour={hasTour(user.role) ? () => setTour(true) : undefined} onFeedback={hasTour(user.role) ? () => setTab("feedback") : undefined} /></div>
           </div>
           {tour && <Tour role={user.role} onClose={closeTour} />}
+          {notice && <div className="banner notice" role="status">{notice}</div>}
           {mock && <div className="banner">Demo mode: AI service key not set, AI replies are placeholders.</div>}
           {user.role === "doctor" && !user.verified && <div className="banner">Your doctor account is pending verification. Professional features are not enabled yet.</div>}
           <main id="main" tabIndex={-1} className="shell-content">
@@ -156,12 +164,14 @@ export default function App() {
               {tab === "patient" && <Patient language={language} user={user} />}
               {tab === "consults" && user.role === "patient" && <MyConsultations />}
               {tab === "doctor" && user.role === "doctor" && <Doctor user={user} />}
-              {tab === "overview" && (user.role === "admin" || user.role === "viewer") && <Overview viewerOnly={user.role === "viewer"} />}
-              {tab === "admin" && user.role === "admin" && <Admin />}
-              {tab === "users" && user.role === "admin" && <Users />}
-              {tab === "fbadmin" && user.role === "admin" && <AdminFeedback />}
+              {tab === "overview" && (can(user, "overview") || user.role === "viewer") && <Overview viewerOnly={user.role === "viewer"} />}
+              {tab === "admin" && can(user, "doctors") && <Admin />}
+              {tab === "users" && can(user, "users") && <Users owner={!!user.owner} />}
+              {tab === "team" && user.role === "admin" && user.owner && <Team meId={user.id} />}
+              {tab === "announce" && can(user, "announce") && <Announce />}
+              {tab === "fbadmin" && can(user, "feedback") && <AdminFeedback />}
               {tab === "feedback" && hasTour(user.role) && <Feedback page={fromTab.current} />}
-              {tab === "audit" && user.role === "admin" && <Audit />}
+              {tab === "audit" && can(user, "audit") && <Audit />}
               {tab === "privacy" && <Privacy user={user} onDeleted={() => { setUser(null); setTab("landing"); }} />}
               {tab === "terms" && <Terms />}
             </ErrorBoundary>
@@ -276,4 +286,27 @@ export default function App() {
       <CookieNotice onMore={() => { setTab("privacy"); window.scrollTo(0, 0); }} />
     </div>
   );
+}
+
+/** An admin page is allowed when the user is the owner or was given that permission. */
+function can(user: User, scope: string) {
+  return user.role === "admin" && (!!user.owner || !!user.scopes?.includes(scope));
+}
+
+function adminItems(user: User, c: { feedbackNew: number | null; doctorsPending: number | null }) {
+  const all: { t: Tab; label: string; icon: string; scope?: string; badge?: number | null }[] = [
+    { t: "overview", label: "Platform overview", icon: "home", scope: "overview" },
+    { t: "admin", label: "Doctor verification", icon: "shield", scope: "doctors", badge: c.doctorsPending },
+    { t: "users", label: "Users", icon: "users", scope: "users" },
+    { t: "fbadmin", label: "Feedback", icon: "chat", scope: "feedback", badge: c.feedbackNew },
+    { t: "announce", label: "Announcements", icon: "bell", scope: "announce" },
+    { t: "audit", label: "Activity log", icon: "book", scope: "audit" },
+    { t: "team", label: "Team and access", icon: "lock" },
+  ];
+  return all.filter((i) => (i.scope ? can(user, i.scope) : !!user.owner));
+}
+
+/** Where an admin lands after login: the first page they are allowed to open. */
+function adminHome(user: User): Tab {
+  return adminItems(user, { feedbackNew: null, doctorsPending: null })[0]?.t ?? "privacy";
 }

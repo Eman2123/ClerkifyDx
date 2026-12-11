@@ -5,7 +5,7 @@ import { initials } from "../ui";
 const ROLES = [["", "All roles"], ["student", "Students"], ["intern", "Intern doctors"], ["patient", "Patients"], ["doctor", "Doctors"], ["viewer", "Viewers"]] as const;
 const when = (t: number | null) => (t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Never");
 
-export default function Users() {
+export default function Users({ owner }: { owner: boolean }) {
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
   const [rows, setRows] = useState<AdminUser[] | null>(null);
@@ -48,10 +48,8 @@ export default function Users() {
     <div className="dash">
       <div className="dash-head">
         <div><h1>Users</h1><p className="muted">Everyone who has signed up. Suspend an account to block it, or sign it out of every device.</p></div>
-        <button className="secondary" onClick={exportCsv}>Export CSV</button>
+        {owner && <button className="secondary" onClick={exportCsv}>Export CSV</button>}
       </div>
-
-      <Viewers />
 
       <div className="adm-filters">
         <input type="search" placeholder="Search by name or email" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -86,51 +84,6 @@ export default function Users() {
         ))}
       </div>
       {rows && rows.length < total && <button className="secondary adm-more" onClick={() => load(true)}>Show more</button>}
-    </div>
-  );
-}
-
-/** Read-only partner or judge access. The password is shown once, here, and never stored in plain text. */
-function Viewers() {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [made, setMade] = useState<{ email: string; password: string } | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  async function create(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setError("");
-    try { setMade(await api.createViewer({ name: name.trim(), email: email.trim() })); setName(""); setEmail(""); }
-    catch (err) { setError((err as Error).message); } finally { setBusy(false); }
-  }
-  const copy = async () => {
-    if (!made) return;
-    try { await navigator.clipboard.writeText(`Email: ${made.email}\nPassword: ${made.password}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* user can select the text */ }
-  };
-
-  return (
-    <div className="sheet adm-viewers">
-      <div className="adm-vhead">
-        <div><b>Read-only access</b><small>Give a partner or judge a login that shows platform totals only. No personal data, no actions.</small></div>
-        <button className="secondary" onClick={() => { setOpen((o) => !o); setMade(null); setError(""); }}>{open ? "Close" : "Add a viewer"}</button>
-      </div>
-      {open && !made && (
-        <form className="adm-vform" onSubmit={create}>
-          <input required minLength={2} placeholder="Full name" aria-label="Full name" value={name} onChange={(e) => setName(e.target.value)} />
-          <input required type="email" placeholder="Email address" aria-label="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button disabled={busy}>{busy ? "Creating…" : "Create viewer"}</button>
-          {error && <p className="error" role="alert">{error}</p>}
-        </form>
-      )}
-      {made && (
-        <div className="adm-vdone" role="status">
-          <p><b>Viewer created.</b> Copy these now. The password is not shown again.</p>
-          <code>Email: {made.email}<br />Password: {made.password}</code>
-          <button className="secondary" onClick={copy}>{copied ? "Copied" : "Copy login"}</button>
-        </div>
-      )}
     </div>
   );
 }

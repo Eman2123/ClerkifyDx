@@ -66,7 +66,12 @@ export interface User {
   name: string;
   role: Role;
   verified: boolean;
+  /** Admins only. The owner has every permission; staff have the ones the owner gave them. */
+  scopes?: string[];
+  owner?: boolean;
 }
+
+export type TeamMember = { id: string; name: string; email: string; role: Role; owner: boolean; scopes: string[]; suspended: boolean; createdAt: number; lastLogin: number | null };
 
 /** Backend origin. Empty in local dev (Vite proxies /api); set VITE_API_URL for a separate backend (e.g. Render). */
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? "").replace(/\/$/, "");
@@ -92,6 +97,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const del = <T,>(path: string, body: unknown) =>
   request<T>(path, { method: "DELETE", body: JSON.stringify(body) });
+const put = <T,>(path: string, body: unknown) =>
+  request<T>(path, { method: "PUT", body: JSON.stringify(body) });
 const post = <T,>(path: string, body: unknown) =>
   request<T>(path, { method: "POST", body: JSON.stringify(body) });
 
@@ -134,7 +141,12 @@ export const api = {
   },
   suspendUser: (id: string, suspend: boolean) => post<{ ok: boolean }>(`/admin/users/${id}/suspend`, { suspend }),
   signOutUser: (id: string) => post<{ ok: boolean }>(`/admin/users/${id}/signout`, {}),
-  createViewer: (b: { email: string; name: string }) => post<{ id: string; email: string; password: string }>("/admin/viewers", b),
+  team: () => request<{ members: TeamMember[] }>("/admin/team"),
+  addTeamMember: (b: { email: string; name: string; kind: "staff" | "viewer"; scopes: string[] }) => post<{ id: string; email: string; password: string }>("/admin/team", b),
+  setScopes: (id: string, scopes: string[]) => post<{ ok: boolean }>(`/admin/team/${id}/scopes`, { scopes }),
+  adminCounts: () => request<{ feedbackNew: number | null; doctorsPending: number | null }>("/admin/counts"),
+  announcement: () => request<{ message: string }>("/announcement"),
+  setAnnouncement: (message: string) => put<{ ok: boolean }>("/admin/announcement", { message }),
   adminAudit: () => request<{ events: AuditEvent[] }>("/admin/audit?limit=200"),
   sendFeedback: (b: { rating?: number; category: string; message: string; page?: string }) => post<{ ok: boolean }>("/feedback", b),
   adminFeedback: (status: "new" | "done" | "all") => request<{ items: FeedbackItem[]; newCount: number; doneCount: number; averageRating: number | null }>(`/admin/feedback?status=${status}`),

@@ -12,14 +12,15 @@ import { buildRecord, triageReply } from "./triage.js";
 import { AI_DISCLAIMER, EMERGENCY_MESSAGE, detectEmergency } from "./safety.js";
 import {
   audit, clearSession, ctxOf, deleteAccount, emailSchema, login, loginSchema, logoutEverywhere, optionalAuth, originGuard, recentAudit, register, registerSchema,
-  requestPasswordReset, requireAuth, resendVerification, resetPassword, resetSchema, seedAdmin, seedViewer, setSession, tokenSchema, verifyEmail,
+  requestPasswordReset, requireAuth, requireOwner, requireScope, resendVerification, resetPassword, resetSchema, seedAdmin, seedViewer, setSession, tokenSchema, verifyEmail,
 } from "./auth.js";
 import { consultMessages, consultations, profiles, type ConsRow } from "./professional.js";
 import { caseAvailable, imageFilePath, publicImage, readImage } from "./visual.js";
 import { removeDemo, seedDemo } from "./demo.js";
 import { exec, initDb, query, queryOne } from "./db.js";
 import { newId } from "./store.js";
-import { allUsersForExport, createViewer, forceSignOut, listUsers, setSuspended, usersCsv } from "./admin.js";
+import { allUsersForExport, createTeamMember, forceSignOut, listTeam, listUsers, setScopes, setSuspended, usersCsv } from "./admin.js";
+import { isScope } from "./scopes.js";
 import { PgStore } from "./ratestore.js";
 
 const app = express();
@@ -343,12 +344,12 @@ app.get("/api/doctor/profile", requireAuth("doctor"), ah(async (req, res) => {
   res.json({ profile: (await profiles.get(req.user!.id)) ?? null });
 }));
 
-app.get("/api/admin/doctors", requireAuth("admin"), ah(async (req, res) => {
+app.get("/api/admin/doctors", requireScope("doctors"), ah(async (req, res) => {
   const status = z.enum(["pending", "verified", "rejected"]).default("pending").parse(req.query.status ?? "pending");
   res.json({ doctors: await profiles.listByStatus(status) });
 }));
 
-app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (req, res) => {
+app.post("/api/admin/doctors/:userId/review", requireScope("doctors"), ah(async (req, res) => {
   const { approve } = z.object({ approve: z.boolean() }).parse(req.body);
   if (!(await profiles.review(req.params.userId, approve))) return res.status(404).json({ error: "Doctor profile not found" });
   await audit("doctor_review", req.user!.id, ctxOf(req), `${approve ? "approved" : "rejected"} ${req.params.userId}`);
@@ -356,7 +357,7 @@ app.post("/api/admin/doctors/:userId/review", requireAuth("admin"), ah(async (re
 }));
 
 /** Platform totals only. No names, emails or clinical text, so it is safe for the read-only viewer role. */
-app.get("/api/admin/stats", requireAuth("admin", "viewer"), ah(async (_req, res) => {
+app.get("/api/admin/stats", requireScope("overview", { viewer: true }), ah(async (_req, res) => {
   const now = Date.now(), day = 86_400_000;
   const n = async (sql: string, p: unknown[] = []) => Number((await queryOne<{ c: string }>(sql, p))?.c ?? 0);
   const roles = await query<{ role: string; c: string }>("SELECT role, COUNT(*) AS c FROM users GROUP BY role");
@@ -392,7 +393,7 @@ app.post("/api/feedback", requireAuth("student", "intern", "patient", "doctor"),
   res.json({ ok: true });
 }));
 
-app.get("/api/admin/feedback", requireAuth("admin"), ah(async (req, res) => {
+app.get("/api/admin/feedback", requireScope("feedback"), ah(async (req, res) => {
   const status = z.enum(["new", "done", "all"]).default("new").parse(req.query.status ?? "new");
   const rows = await query(
     `SELECT f.id,f.role,f.rating,f.category,f.message,f.page,f.status,f.created_at,u.name AS user_name,u.email AS user_email
@@ -407,7 +408,7 @@ app.get("/api/admin/feedback", requireAuth("admin"), ah(async (req, res) => {
   });
 }));
 
-app.post("/api/admin/feedback/:id/status", requireAuth("admin"), ah(async (req, res) => {
+app.post("/api/admin/feedback/:id/status", requireScope("feedback"), ah(async (req, res) => {
   const { status } = z.object({ status: z.enum(["new", "done"]) }).parse(req.body);
   await exec("UPDATE feedback SET status = $1 WHERE id = $2", [status, req.params.id]);
   await audit("admin_feedback_" + status, req.user!.id, ctxOf(req), req.params.id);
@@ -418,7 +419,7 @@ const adminRes = (r: string, res: express.Response) =>
   r === "ok" ? res.json({ ok: true })
     : res.status(r === "not_found" ? 404 : 400).json({ error: r === "self" ? "You cannot do this to your own account." : r === "protected" ? "Administrator accounts cannot be changed here." : "User not found" });
 
-app.get("/api/admin/users", requireAuth("admin"), ah(async (req, res) => {
+app.get("/api/admin/users", requireScope("users"), ah(async (req, res) => {
   const q = z.object({
     q: z.string().max(100).optional(), role: z.enum(["student", "intern", "patient", "doctor", "viewer"]).optional(),
     limit: z.coerce.number().int().optional(), offset: z.coerce.number().int().optional(),
@@ -426,30 +427,67 @@ app.get("/api/admin/users", requireAuth("admin"), ah(async (req, res) => {
   res.json(await listUsers(q));
 }));
 
-app.get("/api/admin/users.csv", requireAuth("admin"), ah(async (req, res) => {
+app.get("/api/admin/users.csv", requireOwner(), ah(async (req, res) => {
   await audit("admin_export_users", req.user!.id, ctxOf(req));
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="clerkifydx-users-${new Date().toISOString().slice(0, 10)}.csv"`);
   res.send(usersCsv(await allUsersForExport()));
 }));
 
-app.post("/api/admin/users/:id/suspend", requireAuth("admin"), ah(async (req, res) => {
+app.post("/api/admin/users/:id/suspend", requireScope("users"), ah(async (req, res) => {
   const { suspend } = z.object({ suspend: z.boolean() }).parse(req.body);
   adminRes(await setSuspended(req.user!.id, req.params.id, suspend, ctxOf(req)), res);
 }));
 
-app.post("/api/admin/users/:id/signout", requireAuth("admin"), ah(async (req, res) => {
+app.post("/api/admin/users/:id/signout", requireScope("users"), ah(async (req, res) => {
   adminRes(await forceSignOut(req.user!.id, req.params.id, ctxOf(req)), res);
 }));
 
-app.post("/api/admin/viewers", requireAuth("admin"), ah(async (req, res) => {
-  const b = z.object({ email: z.string().email().transform((s) => s.toLowerCase()), name: z.string().min(2).max(80), password: z.string().min(12).max(100).optional() }).parse(req.body);
-  const r = await createViewer(req.user!.id, b.email, b.name, b.password, ctxOf(req));
+app.get("/api/admin/team", requireOwner(), ah(async (_req, res) => { res.json({ members: await listTeam() }); }));
+
+app.post("/api/admin/team", requireOwner(), ah(async (req, res) => {
+  const b = z.object({
+    email: z.string().email().transform((s) => s.toLowerCase()), name: z.string().trim().min(2).max(80),
+    kind: z.enum(["staff", "viewer"]), scopes: z.array(z.string()).default([]),
+  }).parse(req.body);
+  const scopes = b.scopes.filter(isScope);
+  if (b.kind === "staff" && scopes.length === 0) return res.status(400).json({ error: "Choose at least one permission for a staff member." });
+  const r = await createTeamMember(req.user!.id, { ...b, scopes }, ctxOf(req));
   if (!r.ok) return res.status(409).json({ error: "An account with this email already exists." });
   res.json({ id: r.id, email: b.email, password: r.password });
 }));
 
-app.get("/api/admin/audit", requireAuth("admin"), ah(async (req, res) => {
+app.post("/api/admin/team/:id/scopes", requireOwner(), ah(async (req, res) => {
+  const { scopes } = z.object({ scopes: z.array(z.string()) }).parse(req.body);
+  const list = scopes.filter(isScope);
+  if (list.length === 0) return res.status(400).json({ error: "Choose at least one permission." });
+  adminRes(await setScopes(req.user!.id, req.params.id, list, ctxOf(req)), res);
+}));
+
+/** Small badge numbers for the sidebar. Only counts the caller is allowed to see are returned. */
+app.get("/api/admin/counts", requireAuth("admin"), ah(async (req, res) => {
+  const u = req.user!; const can = (s: string) => u.owner || u.scopes?.includes(s);
+  const n = async (sql: string) => Number((await queryOne<{ c: string }>(sql))?.c ?? 0);
+  res.json({
+    feedbackNew: can("feedback") ? await n("SELECT COUNT(*) AS c FROM feedback WHERE status = 'new'") : null,
+    doctorsPending: can("doctors") ? await n("SELECT COUNT(*) AS c FROM doctor_profiles WHERE status = 'pending'") : null,
+  });
+}));
+
+/** A short notice shown to everyone who is signed in (maintenance, new feature). Public read, staff write. */
+app.get("/api/announcement", ah(async (_req, res) => {
+  const row = await queryOne<{ value: string }>("SELECT value FROM settings WHERE key = 'announcement'");
+  res.json({ message: row?.value ?? "" });
+}));
+app.put("/api/admin/announcement", requireScope("announce"), ah(async (req, res) => {
+  const { message } = z.object({ message: z.string().trim().max(280) }).parse(req.body);
+  if (message) await exec("INSERT INTO settings (key,value,updated_at) VALUES ('announcement',$1,$2) ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = $2", [message, Date.now()]);
+  else await exec("DELETE FROM settings WHERE key = 'announcement'");
+  await audit("admin_announcement", req.user!.id, ctxOf(req), message ? "set" : "cleared");
+  res.json({ ok: true });
+}));
+
+app.get("/api/admin/audit", requireScope("audit"), ah(async (req, res) => {
   res.json({ events: await recentAudit(Number(req.query.limit) || 200) });
 }));
 
