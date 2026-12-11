@@ -444,3 +444,72 @@ button.linklike:hover:not(:disabled),button.linklike:active{background:none;colo
 button.inline{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 button.inline:hover:not(:disabled){background:none;transform:none;box-shadow:none}
 .legal-line{margin:10px 0 0;font-size:13px;color:var(--muted)}
+
+/* ===== Patient intake: layout and finish only, colours stay on the existing tokens ===== */
+.pt-chat{grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:stretch;padding-top:4px}
+.pt-chat .chat-card{height:calc(100vh - 150px);min-height:560px;max-height:820px;border-radius:12px;box-shadow:0 18px 44px -30px rgba(12,31,63,.45)}
+.pt-chat .chat-head{padding:18px 24px;gap:14px;background:linear-gradient(90deg,var(--tint),transparent 75%)}
+.pt-chat .chat-head .ai-av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--brand);color:var(--brand)}
+[data-theme=dark] .pt-chat .chat-head .ai-av{border-color:var(--cyan);color:var(--cyan)}
+.pt-chat .chat-head b{font-size:1.08rem;line-height:1.2}
+.pt-chat .chat-head small{margin-top:3px;font-size:13px}
+.pt-chat .chat-head .live{background:#2fbf71;animation:none;box-shadow:0 0 0 3px rgba(47,191,113,.22)}
+.pt-chat .disclaimer{padding:9px 24px;font-size:12.5px;line-height:1.45;border-bottom:1px solid var(--line)}
+.pt-chat .chat-card .chat{flex:1;height:auto;min-height:0;padding:26px 24px;gap:16px;display:flex;flex-direction:column;overflow-y:auto}
+.pt-chat .msg{align-items:flex-end;gap:10px}
+.pt-chat .msg .bubble{max-width:min(74%,540px);padding:12px 16px;font-size:15.5px;line-height:1.55;border-radius:14px}
+.pt-chat .bubble.patient{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 1px 0 rgba(12,31,63,.05)}
+.pt-chat .bubble.you{border-bottom-right-radius:4px;box-shadow:0 6px 16px -10px var(--brand)}
+.pt-chat .ai-av.sm{width:32px;height:32px;border-radius:50%}
+.pt-chat .quick{display:flex;flex-wrap:wrap;gap:8px;padding:4px 24px 16px;background:var(--paper);border:0;overflow:visible}
+.pt-chat .quick button{border-radius:999px;font-size:13.5px;font-weight:600;padding:8px 15px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pt-chat .quick button:hover:not(:disabled){background:var(--brand);border-color:var(--brand);color:#fff}
+.pt-chat .composer{flex-wrap:nowrap;gap:10px;padding:14px 18px 16px;background:var(--card);border-top:1px solid var(--line)}
+.pt-chat .composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:13px 20px;font-size:15px;background:var(--soft);transition:box-shadow .15s,border-color .15s}
+.pt-chat .composer input:focus{outline:0;border-color:var(--brand);background:var(--card);box-shadow:0 0 0 4px var(--glow,rgba(34,98,224,.15))}
+.pt-chat .composer .send-btn{width:46px;height:46px;border-radius:50%;flex:none}
+.pt-chat .composer .pill{flex:none;white-space:nowrap;padding:12px 18px;font-size:14px;font-weight:700}
+.pt-chat .error.pad{padding:8px 24px}
+
+.pt-chat .pt-side{position:sticky;top:88px;align-self:start;gap:14px}
+.pt-chat .side-card{border-radius:12px;padding:20px 22px}
+.pt-chat .side-card h4{font-size:1rem;margin:0 0 12px}
+.pt-chat .side-card:first-child h4{display:flex;justify-content:space-between;align-items:baseline}
+.pt-chat .meter{height:8px;margin:0 0 14px;background:var(--tint)}
+.pt-chat .meter i{background:linear-gradient(90deg,var(--brand),var(--cyan))}
+.pt-chat .tips{list-style:none;padding:0;gap:12px}
+.pt-chat .tips li{position:relative;padding-left:30px;line-height:1.45;color:var(--ink)}
+.pt-chat .tips li::before{content:"";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--tint)}
+.pt-chat .tips li::after{content:"";position:absolute;left:7px;top:6px;width:5px;height:9px;border:solid var(--brand);border-width:0 2px 2px 0;transform:rotate(45deg) scale(.8)}
+[data-theme=dark] .pt-chat .tips li::after{border-color:var(--cyan)}
+.pt-chat .side-card.alert{border:1px solid transparent;border-left:5px solid var(--danger)}
+.pt-chat .side-card.alert h4{color:var(--danger)}
+
+@media(max-width:960px){
+  .pt-chat{grid-template-columns:1fr}
+  .pt-chat .chat-card{height:calc(100vh - 130px);min-height:520px}
+  .pt-chat .pt-side{position:static;grid-template-columns:1fr 1fr}
+  .pt-chat .pt-side .alert{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .pt-chat .composer{flex-wrap:wrap}
+  .pt-chat .composer input{flex-basis:100%;order:-1}
+  .pt-chat .composer .pill{flex:1}
+  .pt-chat .chat-card .chat{padding:18px 14px}
+  .pt-chat .msg .bubble{max-width:86%}
+  .pt-chat .pt-side{grid-template-columns:1fr}
+}
+
+/* intake start screen */
+.pt-wrap{gap:24px;align-items:stretch}
+.pt-wrap .pt-hero{padding:clamp(28px,4vw,48px);border-radius:12px}
+.pt-wrap .pt-hero h2{font-size:clamp(1.9rem,3.4vw,2.7rem);line-height:1.1;max-width:18ch}
+.pt-wrap .pt-hero p{max-width:52ch;line-height:1.6}
+.pt-wrap .assure{display:grid;gap:10px;margin-top:20px}
+.pt-wrap .pt-card{border-radius:12px;padding:clamp(22px,3vw,34px);box-shadow:0 18px 44px -30px rgba(12,31,63,.45)}
+.pt-wrap .mini-steps{position:relative;gap:10px}
+.pt-wrap .mini-steps li{border-radius:10px;padding:13px 16px}
+.pt-wrap .mini-steps span{border-radius:50%}
+.pt-wrap .consent{border-radius:10px}
+.pt-wrap .pt-card .big{width:100%;border-radius:10px;padding:14px 20px}
+.pt-wrap .pt-hero{justify-content:flex-start;align-content:start}

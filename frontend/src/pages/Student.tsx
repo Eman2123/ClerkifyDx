@@ -170,6 +170,8 @@ export default function Student({ language }: { language: Language }) {
   const quick = [1, 2, 3, 4, 5, 6] as const;
   const dx = result?.feedback.diagnosisAssessment ?? "";
   const tone = /incorrect|wrong/i.test(dx) ? "bad" : /partial/i.test(dx) ? "mid" : "good";
+  // Where the student is in the workflow, shown as a small progress strip.
+  const stage = result ? 4 : form.historySummary || form.diagnosis ? 3 : labs.length ? 2 : asked ? 1 : 0;
 
   return (
     <section className="simwrap">
@@ -178,11 +180,16 @@ export default function Student({ language }: { language: Language }) {
         <div className="sim-title"><h2>{session.c.title}</h2><span className="tag">{session.c.department}</span></div>
         <span className="asked"><b>{asked}</b> {tr(L, "asked")}</span>
       </div>
+      <ol className="sim-steps" aria-label="Progress">
+        {["Take the history", "Order tests", "Write up", "Get feedback"].map((t, i) => (
+          <li key={t} className={i < stage ? "done" : i === stage ? "now" : ""} aria-current={i === stage ? "step" : undefined}><span>{i < stage ? "✓" : i + 1}</span>{t}</li>
+        ))}
+      </ol>
 
       <div className="sim">
         <div className="panel consult">
           <div className="pt-head">
-            <span className="pt-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-5 5-7 8-7s7 2 8 7" /></svg></span>
+            <span className="pt-av" aria-hidden="true"><i className="live" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-5 5-7 8-7s7 2 8 7" /></svg></span>
             <div><b>Simulated patient</b><span className="muted">{tr(L, "sim_note")}</span></div>
           </div>
           <div className="cc"><small>{tr(L, "presenting")}</small>{session.c.presentation}</div>
@@ -205,7 +212,13 @@ export default function Student({ language }: { language: Language }) {
             </div>
           )}
           <div className="chat" aria-live="polite">
-            {msgs.slice(1).length === 0 && <p className="chat-hint">Start by asking an open question, then narrow down.</p>}
+            {msgs.slice(1).length === 0 && (
+              <div className="chat-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" /><path d="M9 11h6M9 14h3" /></svg>
+                <b>Ask your first question</b>
+                <span>Start by asking an open question, then narrow down.</span>
+              </div>
+            )}
             {msgs.slice(1).map((m, i) => <div key={i} className={`bubble ${m.from}`}>{m.text}</div>)}
             {busy && <div className="bubble patient typing" aria-label="Patient is replying"><i /><i /><i /></div>}
             <div ref={endRef} />
@@ -215,20 +228,20 @@ export default function Student({ language }: { language: Language }) {
           </div>
           <div className="row">
             <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder={tr(L, "ask_ph")} aria-label={tr(L, "ask_ph")} />
-            <button onClick={send} disabled={busy || !input.trim()}>{tr(L, "send")}</button>
+            <button onClick={send} disabled={busy || !input.trim()}>{tr(L, "send")}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
           </div>
         </div>
 
         {tests.length > 0 && (
           <div className="panel labs" aria-label="Request investigations">
-            <h4>Request investigations</h4>
+            <div className="labs-h"><h4>Request investigations</h4><span className="count">{labs.length} of {tests.length} ordered</span></div>
             <p className="muted small">Order tests as you clerk, before you decide on a diagnosis. Results are simulated for this case.</p>
             <div className="lab-btns">
               {tests.map((t) => {
                 const done = labs.some((l) => l.test === t.id);
                 return (
-                  <button key={t.id} type="button" className="fchip" aria-pressed={done} disabled={!!labBusy || !!result} onClick={() => requestTest(t.id)}>
-                    {done ? "✓ " : "+ "}{t.label}
+                  <button key={t.id} type="button" className="fchip labtile" aria-pressed={done} disabled={!!labBusy || !!result} onClick={() => requestTest(t.id)}>
+                    <span className="ic" aria-hidden="true">{done ? "✓" : "+"}</span>{t.label}
                   </button>
                 );
               })}
@@ -272,7 +285,7 @@ export default function Student({ language }: { language: Language }) {
           </label>
           {error && <p className="error">{error}</p>}
           <div className="row">
-            <button className="big" onClick={submit} disabled={busy || !form.historySummary || !form.diagnosis}>{tr(L, "submit_fb")}</button>
+            <button className="big" onClick={submit} disabled={busy || !form.historySummary || !form.diagnosis}>{tr(L, "submit_fb")}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
             <button className="secondary" onClick={() => setSession(null)}>{tr(L, "new_case")}</button>
           </div>
         </div>
