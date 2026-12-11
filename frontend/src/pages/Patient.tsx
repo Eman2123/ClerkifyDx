@@ -107,18 +107,25 @@ export default function Patient({ language, user }: { language: Language; user: 
       if (!sessionId) {
         // no entrance animation on the intro screen
       } else {
-        tl.from(".chat-card", { y: 40, opacity: 0, duration: 0.7 })
-          .from(".pt-side > *", { x: 40, opacity: 0, stagger: 0.12, duration: 0.6 }, 0.15)
-          .from(".quick button", { y: 12, opacity: 0, scale: 0.9, stagger: 0.08, duration: 0.4 }, "-=0.2");
+        tl.from(".pf-bar", { y: -16, opacity: 0, duration: 0.5 })
+          .from(".pf-dock", { y: 24, opacity: 0, duration: 0.5 }, 0.1)
+          .from(".pf-sugg button", { y: 12, opacity: 0, stagger: 0.07, duration: 0.4 }, 0.35);
       }
     }, root);
     return () => ctx.revert();
   }, [sessionId]);
 
+  // full-page chat: let the layout hand all its height to the conversation
+  useEffect(() => {
+    if (!sessionId) return;
+    document.body.classList.add("pt-live");
+    return () => document.body.classList.remove("pt-live");
+  }, [sessionId]);
+
   // pop in each newly added message bubble
   useLayoutEffect(() => {
     if (prefersReduced() || !chatRef.current) return;
-    const fresh = Array.from(chatRef.current.querySelectorAll<HTMLElement>(".msg")).filter((r) => !r.dataset.anim);
+    const fresh = Array.from(chatRef.current.querySelectorAll<HTMLElement>(".pf-msg")).filter((r) => !r.dataset.anim);
     fresh.forEach((r) => { r.dataset.anim = "1"; });
     if (fresh.length) gsap.from(fresh, { y: 16, opacity: 0, scale: 0.96, duration: 0.4, stagger: 0.08, ease: "back.out(1.6)", clearProps: "transform,opacity" });
   }, [msgs]);
@@ -222,94 +229,90 @@ export default function Patient({ language, user }: { language: Language; user: 
   }
 
   /* ---------------- chat screen ---------------- */
+  const pct = Math.min(100, Math.round((answers / 6) * 100));
   return (
-    <div ref={root}>
-      <div className="pt-chat">
-        <section className="chat-card" aria-label={t.assistant}>
-          <header className="chat-head">
-            <span className="ai-av"><PulseIcon /></span>
-            <div>
-              <b>{t.assistant}</b>
-              <small><i className="live" />{t.online}</small>
+    <div className="pt-full" ref={root}>
+      <header className="pf-bar">
+        <span className="pf-av"><PulseIcon /></span>
+        <div className="pf-id">
+          <b>{t.assistant}</b>
+          <small><i className="pf-live" />{t.online}</small>
+        </div>
+        <div className="pf-prog" title={t.progress}>
+          <div className="meter" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i /></div>
+          <span>{t.answersOf(answers)}</span>
+        </div>
+        <button type="button" className="pf-finish" onClick={finish} disabled={busy || msgs.length < 3} title={msgs.length < 3 ? t.finishHint : undefined}>{t.finish}</button>
+      </header>
+      <p className="pf-alert" role="note"><b>{t.emergency}</b> {t.emergencyText}</p>
+
+      <div className="pf-scroll" ref={chatRef} aria-live="polite">
+        <div className="pf-col">
+          <p className="pf-note">{disclaimer}</p>
+          {msgs.map((m, i) => (
+            <div key={i} className={`pf-msg ${m.from}`}>
+              {m.from === "ai" && <span className="pf-av sm"><PulseIcon /></span>}
+              <div className={`bubble ${m.from === "you" ? "you" : "patient"} ${m.emergency ? "emergency" : ""}`}>{m.text}</div>
             </div>
-          </header>
-          <p className="chat-alert" role="note"><b>{t.emergency}</b> {t.emergencyText}</p>
-          <p className="disclaimer">{disclaimer}</p>
-          <div className="chat" ref={chatRef} aria-live="polite">
-            {msgs.map((m, i) => (
-              <div key={i} className={`msg ${m.from}`}>
-                {m.from === "ai" && <span className="ai-av sm"><PulseIcon /></span>}
-                <div className={`bubble ${m.from === "you" ? "you" : "patient"} ${m.emergency ? "emergency" : ""}`}>{m.text}</div>
-              </div>
-            ))}
-            {busy && (
-              <div className="msg ai" aria-label={t.typing}>
-                <span className="ai-av sm"><PulseIcon /></span>
-                <div className="bubble patient typing"><i /><i /><i /></div>
-              </div>
-            )}
-            <div ref={endRef} />
-          </div>
-          {msgs.length === 1 && !busy && (
-            <div className="quick" aria-label={t.quick}>
-              {t.chips.map((c) => <button key={c} type="button" className="secondary" onClick={() => send(c)}>{c}</button>)}
+          ))}
+          {busy && (
+            <div className="pf-msg ai" aria-label={t.typing}>
+              <span className="pf-av sm"><PulseIcon /></span>
+              <div className="bubble patient typing"><i /><i /><i /></div>
             </div>
           )}
-          {error && <p className="error pad">{error}</p>}
-          <div className="composer">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && send()}
-              placeholder={tr(language, "placeholder")}
-              aria-label={tr(language, "placeholder")}
-            />
-            <button type="button" className="send-btn" onClick={() => send()} disabled={busy || !input.trim()} aria-label={tr(language, "send")}><SendIcon /></button>
-          </div>
-        </section>
-
-        <aside className="pt-side">
-          <div className="side-card">
-            <h4>{t.progress}</h4>
-            <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((answers / 6) * 100))}><i /></div>
-            <p className="pt-count">{t.answersOf(answers)}</p>
-            <p className="muted small">{t.progressHint(answers)}</p>
-            <button type="button" className="pt-finish" onClick={finish} disabled={busy || msgs.length < 3}>{t.finish}</button>
-            {msgs.length < 3 && <p className="muted small">{t.finishHint}</p>}
-          </div>
-          <div className="side-card">
-            <h4>{t.tips}</h4>
-            <ul className="tips">
-              <li>{t.tip1}</li>
-              <li>{t.tip2}</li>
-              <li>{t.tip3}</li>
-            </ul>
-          </div>
-        </aside>
+          {msgs.length === 1 && !busy && (
+            <div className="pf-start">
+              <div className="pf-sugg" aria-label={t.quick}>
+                {t.chips.map((c) => <button key={c} type="button" onClick={() => send(c)}>{c}</button>)}
+              </div>
+              <div className="pf-tips">
+                <h4>{t.tips}</h4>
+                <ul><li>{t.tip1}</li><li>{t.tip2}</li><li>{t.tip3}</li></ul>
+              </div>
+            </div>
+          )}
+          {record && (
+            <section className="sum-card">
+              <header>
+                <h3>{tr(language, "summary")}</h3>
+                <span className={`tag ${urgencyClass(record.record.suggestedUrgency)}`}>{record.record.suggestedUrgency.replace(/_/g, " ")}</span>
+              </header>
+              <div className="sum-grid">
+                <div className="wide"><dt>{tr(language, "complaint")}</dt><dd>{record.record.presentingComplaint}</dd></div>
+                <div className="wide"><dt>{tr(language, "history")}</dt><dd>{record.record.historyOfComplaint}</dd></div>
+                <div><dt>{tr(language, "associated")}</dt><dd>{record.record.associatedSymptoms.join(", ") || tr(language, "none")}</dd></div>
+                <div><dt>{tr(language, "pmh")}</dt><dd>{record.record.pastMedicalHistory}</dd></div>
+                <div><dt>{tr(language, "meds")}</dt><dd>{record.record.medications}</dd></div>
+                <div><dt>{tr(language, "allergies")}</dt><dd>{record.record.allergies}</dd></div>
+                <div className="wide"><dt>{tr(language, "unknown")}</dt><dd>{record.record.unknown.join(", ") || "-"}</dd></div>
+              </div>
+              <p className="muted">{record.notice}</p>
+              {user?.role === "patient" && record.record.suggestedUrgency !== "emergency_now" && sessionId && (
+                <FindDoctor triageSessionId={sessionId} />
+              )}
+              {!user && <p className="muted">Create a patient account to request a doctor consultation.</p>}
+            </section>
+          )}
+          <div ref={endRef} />
+        </div>
       </div>
 
-      {record && (
-        <section className="sum-card">
-          <header>
-            <h3>{tr(language, "summary")}</h3>
-            <span className={`tag ${urgencyClass(record.record.suggestedUrgency)}`}>{record.record.suggestedUrgency.replace(/_/g, " ")}</span>
-          </header>
-          <div className="sum-grid">
-            <div className="wide"><dt>{tr(language, "complaint")}</dt><dd>{record.record.presentingComplaint}</dd></div>
-            <div className="wide"><dt>{tr(language, "history")}</dt><dd>{record.record.historyOfComplaint}</dd></div>
-            <div><dt>{tr(language, "associated")}</dt><dd>{record.record.associatedSymptoms.join(", ") || tr(language, "none")}</dd></div>
-            <div><dt>{tr(language, "pmh")}</dt><dd>{record.record.pastMedicalHistory}</dd></div>
-            <div><dt>{tr(language, "meds")}</dt><dd>{record.record.medications}</dd></div>
-            <div><dt>{tr(language, "allergies")}</dt><dd>{record.record.allergies}</dd></div>
-            <div className="wide"><dt>{tr(language, "unknown")}</dt><dd>{record.record.unknown.join(", ") || "-"}</dd></div>
-          </div>
-          <p className="muted">{record.notice}</p>
-          {user?.role === "patient" && record.record.suggestedUrgency !== "emergency_now" && sessionId && (
-            <FindDoctor triageSessionId={sessionId} />
-          )}
-          {!user && <p className="muted">Create a patient account to request a doctor consultation.</p>}
-        </section>
-      )}
+      <div className="pf-dock">
+        {error && <p className="error pf-err">{error}</p>}
+        <div className="pf-box">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder={tr(language, "placeholder")}
+            aria-label={tr(language, "placeholder")}
+            autoFocus
+          />
+          <button type="button" className="pf-send" onClick={() => send()} disabled={busy || !input.trim()} aria-label={tr(language, "send")}><SendIcon /></button>
+        </div>
+        <p className="pf-fine">{t.stay}</p>
+      </div>
     </div>
   );
 }
