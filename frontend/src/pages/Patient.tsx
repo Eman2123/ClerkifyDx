@@ -34,6 +34,8 @@ const T = {
     chips: ["I have a fever", "Headache since yesterday", "Stomach pain", "I feel dizzy"],
     finish: "Finish and summarise",
     stay: "Your answers stay private until you choose to share them.",
+    answersOf: (n: number) => `${Math.min(n, 6)} of 6 answers`,
+    finishHint: "You can finish after a few answers.",
   },
   pcm: {
     badge: "AI go help collect your story",
@@ -57,6 +59,8 @@ const T = {
     chips: ["Fever dey worry me", "Headache since yesterday", "My belle dey pain me", "Head dey turn me"],
     finish: "Finish and summarise",
     stay: "Your answers go stay private until you gree share am.",
+    answersOf: (n: number) => `${Math.min(n, 6)} of 6 answer`,
+    finishHint: "You fit finish after small answers.",
   },
 };
 
@@ -180,34 +184,39 @@ export default function Patient({ language, user }: { language: Language; user: 
   /* ---------------- start screen ---------------- */
   if (!sessionId) {
     return (
-      <div className="pt-wrap" ref={root}>
-        <section className="pt-hero">
-          <i className="orb a" /><i className="orb b" />
-          <span className="badge on-dark"><i />{t.badge}</span>
+      <div className="pt-start" ref={root}>
+        <section className="pt-intro">
           <h2>{tr(language, "intake_title")}</h2>
-          <p>{tr(language, "intake_intro")}</p>
+          <p className="lead">{tr(language, "intake_intro")}</p>
           <ul className="assure">
             <li><Check /><span>{tr(language, "assure1")}</span></li>
             <li><Check /><span>{tr(language, "assure2")}</span></li>
             <li><Check /><span>{tr(language, "assure3")}</span></li>
           </ul>
-        </section>
-        <section className="pt-card">
           <h3>{t.how}</h3>
           <ol className="mini-steps">
             <li><span>1</span>{t.s1}</li>
             <li><span>2</span>{t.s2}</li>
             <li><span>3</span>{t.s3}</li>
           </ol>
-          <h4>{t.before}</h4>
           <label className="check consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             {tr(language, "consent")}
           </label>
-          <button className="big pill" onClick={start} disabled={!consent}>{tr(language, "start")} <SendIcon /></button>
+          <button className="big" onClick={start} disabled={!consent}>{tr(language, "start")} <SendIcon /></button>
           <p className="muted small">{t.stay}</p>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
         </section>
+        <aside className="pt-side">
+          <div className="side-card alert" role="note">
+            <h4>{t.emergency}</h4>
+            <p>{t.emergencyText}</p>
+          </div>
+          <div className="side-card">
+            <h4>{t.tips}</h4>
+            <ul className="tips"><li>{t.tip1}</li><li>{t.tip2}</li><li>{t.tip3}</li></ul>
+          </div>
+        </aside>
       </div>
     );
   }
@@ -224,6 +233,7 @@ export default function Patient({ language, user }: { language: Language; user: 
               <small><i className="live" />{t.online}</small>
             </div>
           </header>
+          <p className="chat-alert" role="note"><b>{t.emergency}</b> {t.emergencyText}</p>
           <p className="disclaimer">{disclaimer}</p>
           <div className="chat" ref={chatRef} aria-live="polite">
             {msgs.map((m, i) => (
@@ -255,7 +265,6 @@ export default function Patient({ language, user }: { language: Language; user: 
               aria-label={tr(language, "placeholder")}
             />
             <button type="button" className="send-btn" onClick={() => send()} disabled={busy || !input.trim()} aria-label={tr(language, "send")}><SendIcon /></button>
-            <button type="button" className="secondary pill" onClick={finish} disabled={busy || msgs.length < 3}>{t.finish}</button>
           </div>
         </section>
 
@@ -263,7 +272,10 @@ export default function Patient({ language, user }: { language: Language; user: 
           <div className="side-card">
             <h4>{t.progress}</h4>
             <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((answers / 6) * 100))}><i /></div>
+            <p className="pt-count">{t.answersOf(answers)}</p>
             <p className="muted small">{t.progressHint(answers)}</p>
+            <button type="button" className="pt-finish" onClick={finish} disabled={busy || msgs.length < 3}>{t.finish}</button>
+            {msgs.length < 3 && <p className="muted small">{t.finishHint}</p>}
           </div>
           <div className="side-card">
             <h4>{t.tips}</h4>
@@ -272,10 +284,6 @@ export default function Patient({ language, user }: { language: Language; user: 
               <li>{t.tip2}</li>
               <li>{t.tip3}</li>
             </ul>
-          </div>
-          <div className="side-card alert">
-            <h4>{t.emergency}</h4>
-            <p>{t.emergencyText}</p>
           </div>
         </aside>
       </div>

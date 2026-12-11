@@ -292,3 +292,41 @@
 .tm-edit>button{align-self:flex-start}.tm-note{margin:0;font-size:13px}
 .nav-badge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--cyan);color:#06204D;font-size:12px;font-weight:800;display:inline-grid;place-items:center}
 @media(max-width:700px){.tm-scopes{grid-template-columns:1fr}.tm-sum{padding-left:18px}}
+
+/* ============ Patient intake: calm, flat, no hero block ============ */
+.shell .pt-start{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:20px;align-items:start}
+.shell .pt-intro{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.shell .pt-intro h2{margin:0;font-size:1.9rem;font-weight:800;line-height:1.2}
+.shell .pt-intro h3{margin:10px 0 0;font-size:1rem;font-weight:800}
+.shell .pt-intro .lead{margin:0;font-size:1.05rem;line-height:1.6;color:var(--muted);max-width:60ch}
+.shell .pt-intro .assure{margin:2px 0}
+.shell .pt-intro .mini-steps{margin:0}
+.shell .pt-intro .mini-steps li{border-radius:6px;padding:10px 14px}
+.shell .pt-intro .mini-steps span{border-radius:6px;width:28px;height:28px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800}
+.shell .pt-intro .consent{border-radius:6px}
+.shell .pt-intro>.big{align-self:flex-start;min-width:220px;border-radius:6px}
+.shell .pt-side{position:static}
+.shell .side-card{border-radius:6px;padding:16px 18px;box-shadow:none}
+.shell .side-card.alert{border:1px solid #F3C6C2}
+[data-theme=dark] .shell .side-card.alert{border-color:#5A2A27}
+.shell .pt-chat{grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.shell .chat-card{border-radius:6px;box-shadow:none}
+.shell .chat-head{background:var(--card);padding:14px 18px}
+.shell .chat-head .ai-av,.shell .ai-av{border-radius:6px}
+.shell .chat-alert{margin:0;padding:10px 18px;font-size:13.5px;line-height:1.5;background:var(--danger-bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.shell .chat-alert b{color:var(--danger)}
+.shell .disclaimer{padding:8px 18px;font-size:13px}
+.shell .chat-card .chat{height:clamp(300px,46vh,440px);padding:18px}
+.shell .composer{padding:12px 18px 16px;flex-wrap:nowrap}
+.shell .composer input{border-radius:6px;min-height:46px;padding:0 14px}
+.shell .composer .send-btn{border-radius:6px;min-height:46px;min-width:50px}
+.shell .meter{height:8px;border-radius:4px}.shell .meter i{border-radius:4px}
+.shell .pt-count{font-weight:800;font-size:15px;margin:2px 0 4px}
+.shell .pt-finish{width:100%;margin-top:12px;min-height:46px;border-radius:6px}
+.shell .pt-side .side-card .small{margin-top:6px}
+.shell .sum-card{border-radius:6px;box-shadow:none}
+.shell .sum-grid>div{border-radius:6px}
+@media(max-width:1000px){.shell .pt-start,.shell .pt-chat{grid-template-columns:1fr}.shell .pt-side{order:2}}
+@media(max-width:560px){.shell .pt-intro{padding:20px 18px}.shell .pt-intro h2{font-size:1.5rem}}
+.shell .pt-intro>.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px}
+.shell .pt-intro>.big svg{width:18px;height:18px;flex:none}
